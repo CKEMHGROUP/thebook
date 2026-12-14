@@ -20,8 +20,12 @@ jobs:
   build-and-upload:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout ebook-fulfillment repository
         uses: actions/checkout@v4
+        with:
+          repository: CKEMHGROUP/ebook-fulfillment
+          token: ${{ secrets.GH_WORKFLOW_TOKEN }}
+          path: fulfillment-repo
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -37,19 +41,23 @@ jobs:
           ZIP_NAME="${{ inputs.r2_key }}"
           mkdir -p dist/bundle
 
-          if [ -f "scripts/build_bundle.py" ]; then
-            python3 scripts/build_bundle.py --edition "$EDITION_CODE" --lang "$LANG_CODE" --out "dist/bundle"
+          if [ -f "fulfillment-repo/scripts/build_bundle.py" ]; then
+            python3 fulfillment-repo/scripts/build_bundle.py --edition "$EDITION_CODE" --lang "$LANG_CODE" --out "dist/bundle"
           fi
 
           printf "Edition: %s\nLanguage: %s\n" "$EDITION_CODE" "$LANG_CODE" > "dist/bundle/EDITION_INFO.txt"
 
-          shopt -s nullglob
-          for f in epub/*-${LANG_CODE}.epub epub/*-${LANG_CODE,,}.epub pdf/*-${LANG_CODE}.pdf pdf/*-${LANG_CODE,,}.pdf "epub/${LANG_CODE}"/* "pdf/${LANG_CODE}"/*; do
-            cp -r "$f" "dist/bundle/"
-          done
+          find fulfillment-repo -not -path '*/.git*' \( -iname "*.epub" -o -iname "*.pdf" \) \
+            -exec cp -v {} "dist/bundle/" \;
+
+          if ! ls dist/bundle/*.epub dist/bundle/*.pdf >/dev/null 2>&1; then
+            echo "ERROR: No EPUB or PDF files found in CKEMHGROUP/ebook-fulfillment" >&2
+            exit 1
+          fi
 
           (cd dist/bundle && zip -r "../../${ZIP_NAME}" .)
           ls -lh "${ZIP_NAME}"
+          unzip -l "${ZIP_NAME}"
 
       - name: Upload ZIP to Cloudflare R2
         env:
