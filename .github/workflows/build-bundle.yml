@@ -38,7 +38,7 @@ jobs:
           if [ -f "fulfillment-repo/requirements.txt" ]; then
             pip install -r fulfillment-repo/requirements.txt
           fi
-          pip install pypdf
+          pip install pypdf reportlab
 
       - name: Build stamped bundle ZIP
         shell: bash
