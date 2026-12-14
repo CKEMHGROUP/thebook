@@ -1,0 +1,64 @@
+name: Build Stamped Bundle and Upload to R2
+
+on:
+  workflow_dispatch:
+    inputs:
+      edition_code:
+        description: 'Edition code, e.g. JTE-EN-0002'
+        required: true
+        type: string
+      lang:
+        description: 'Language code, e.g. EN'
+        required: true
+        type: string
+      r2_key:
+        description: 'Target R2 object key, e.g. JTE-EN-0002.zip'
+        required: true
+        type: string
+
+jobs:
+  build-and-upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Build stamped bundle ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          EDITION_CODE="${{ inputs.edition_code }}"
+          LANG_CODE="${{ inputs.lang }}"
+          ZIP_NAME="${{ inputs.r2_key }}"
+          mkdir -p dist/bundle
+
+          if [ -f "scripts/build_bundle.py" ]; then
+            python3 scripts/build_bundle.py --edition "$EDITION_CODE" --lang "$LANG_CODE" --out "dist/bundle"
+          fi
+
+          printf "Edition: %s\nLanguage: %s\n" "$EDITION_CODE" "$LANG_CODE" > "dist/bundle/EDITION_INFO.txt"
+
+          shopt -s nullglob
+          for f in epub/*-${LANG_CODE}.epub epub/*-${LANG_CODE,,}.epub pdf/*-${LANG_CODE}.pdf pdf/*-${LANG_CODE,,}.pdf "epub/${LANG_CODE}"/* "pdf/${LANG_CODE}"/*; do
+            cp -r "$f" "dist/bundle/"
+          done
+
+          (cd dist/bundle && zip -r "../../${ZIP_NAME}" .)
+          ls -lh "${ZIP_NAME}"
+
+      - name: Upload ZIP to Cloudflare R2
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          set -euo pipefail
+          pip install --quiet awscli
+          aws s3 cp "${{ inputs.r2_key }}" \
+            "s3://jte-book-bundles/${{ inputs.r2_key }}" \
+            --endpoint-url "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
