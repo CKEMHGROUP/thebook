@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Confirmed — The Joe’s Table Experience</title>
+  <meta name="description" content="Post-payment confirmation and one-time download instructions for The Joe's Table Experience digital bundle (EPUB + PDF)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FAF7F2',
+            paperAlt: '#F3EDE2',
+            card: '#FFFDF9',
+            ink: '#1F1B18',
+            inkMuted: '#5C534A',
+            inkFaint: '#7E7469',
+            terracotta: '#9E472A',
+            terracottaHover: '#82381F',
+            sage: '#3E5641',
+            borderWarm: '#E6DDD0'
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+      background-color: #FAF7F2;
+      color: #1F1B18;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FAF7F2;
+      color: #1F1B18;
+      -webkit-font-smoothing: antialiased;
+    }
+    .editorial-rule {
+      background: linear-gradient(90deg, transparent, rgba(158, 71, 42, 0.25), transparent);
+      height: 1px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-terracotta/15 selection:text-terracotta">
+
+  <!-- Top Navigation / Brand Header -->
+  <header class="w-full border-b border-borderWarm/80 bg-paper/90 backdrop-blur-sm sticky top-0 z-20">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <a href="https://thebook.clandestino.kitchen" class="group inline-flex items-baseline gap-2.5 focus:outline-none">
+        <span class="font-serif text-xl sm:text-2xl font-medium tracking-tight text-ink group-hover:text-terracotta transition-colors">
+          The Joe’s Table Experience
+        </span>
+        <span class="hidden sm:inline-block text-[11px] uppercase tracking-[0.16em] text-inkFaint font-medium">
+          Clandestino Kitchen
+        </span>
+      </a>
+
+      <div class="flex items-center gap-3 sm:gap-4">
+        <!-- Language Switcher (EN, DE, ES, PT) -->
+        <div role="group" aria-label="Language selector" class="inline-flex items-center rounded-full border border-borderWarm bg-card p-0.5 text-xs font-medium">
+          <button type="button" data-lang="en" class="lang-btn px-2.5 py-1 rounded-full transition-colors bg-ink text-paper">EN</button>
+          <button type="button" data-lang="de" class="lang-btn px-2.5 py-1 rounded-full transition-colors text-inkMuted hover:text-ink">DE</button>
+          <button type="button" data-lang="es" class="lang-btn px-2.5 py-1 rounded-full transition-colors text-inkMuted hover:text-ink">ES</button>
+          <button type="button" data-lang="pt" class="lang-btn px-2.5 py-1 rounded-full transition-colors text-inkMuted hover:text-ink">PT</button>
+        </div>
+
+        <a
+          href="https://thebook.clandestino.kitchen"
+          class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-inkMuted hover:text-terracotta transition-colors py-1.5 px-2 rounded-lg"
+        >
+          <span aria-hidden="true">←</span>
+          <span id="nav-back">Back to Book Overview</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-10 sm:space-y-12">
+
+    <!-- Confirmation Hero -->
+    <section aria-labelledby="hero-heading" class="bg-card border border-borderWarm rounded-2xl p-6 sm:p-10 shadow-[0_8px_30px_rgba(31,27,24,0.04)]">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sage/10 text-sage text-xs font-medium mb-5">
+        <span class="w-2 h-2 rounded-full bg-sage"></span>
+        <span id="hero-badge">Payment Confirmed via Stripe</span>
+      </div>
+
+      <h1 id="hero-heading" class="font-serif text-3xl sm:text-5xl font-normal tracking-tight text-ink leading-[1.12] mb-4">
+        Thank you — your order is on its way
+      </h1>
+
+      <p id="hero-subtitle" class="text-base sm:text-lg text-inkMuted leading-relaxed max-w-2xl">
+        Your one-off payment (€14.90) for <strong>The Joe’s Table Experience</strong> digital bundle (EPUB + PDF) has been received. Your personal edition is now being prepared and sent to the email address used at Stripe checkout.
+      </p>
+
+      <div class="mt-6 pt-6 border-t border-borderWarm/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm text-inkFaint">
+        <div class="flex items-center gap-2">
+          <span class="font-medium text-ink" id="meta-bundle-label">Bundle:</span>
+          <span id="meta-bundle-value">EPUB + Full-Bleed PDF · Personal-Use Edition</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="font-medium text-ink" id="meta-delivery-label">Delivery:</span>
+          <span id="meta-delivery-value">Single-Use Link by Email</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- What Happens Next (3 Clear Steps) -->
+    <section aria-labelledby="steps-heading" class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <p id="steps-eyebrow" class="text-xs uppercase tracking-[0.16em] text-terracotta font-semibold mb-1">
+            Automated Fulfillment
+          </p>
+          <h2 id="steps-heading" class="font-serif text-2xl sm:text-3xl font-normal text-ink">
+            What happens next
+          </h2>
+        </div>
+        <p id="steps-time-note" class="text-xs sm:text-sm text-inkFaint">
+          Usually arrives within a few minutes.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+        <!-- Step 1 -->
+        <article class="bg-card border border-borderWarm rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="w-8 h-8 rounded-full bg-paperAlt border border-borderWarm text-terracotta font-serif text-lg font-semibold flex items-center justify-center mb-4">
+              1
+            </div>
+            <h3 id="step1-title" class="font-semibold text-base text-ink mb-2">
+              Personal Edition & Copy Stamping
+            </h3>
+            <p id="step1-body" class="text-sm text-inkMuted leading-relaxed">
+              We prepare your EPUB and PDF files in your selected language and stamp a unique sequential edition ID into the copy for personal-use traceability.
+            </p>
+          </div>
+          <p id="step1-foot" class="mt-4 pt-3 border-t border-borderWarm/60 text-xs text-inkFaint">
+            Protects authorship & personal license
+          </p>
+        </article>
+
+        <!-- Step 2 -->
+        <article class="bg-card border border-borderWarm rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="w-8 h-8 rounded-full bg-paperAlt border border-borderWarm text-terracotta font-serif text-lg font-semibold flex items-center justify-center mb-4">
+              2
+            </div>
+            <h3 id="step2-title" class="font-semibold text-base text-ink mb-2">
+              Check Your Inbox & Spam Folder
+            </h3>
+            <p id="step2-body" class="text-sm text-inkMuted leading-relaxed">
+              Look for an email sent to the address you entered on Stripe containing your private, one-time download link—and check Spam or Promotions if it isn’t immediately visible.
+            </p>
+          </div>
+          <p id="step2-foot" class="mt-4 pt-3 border-t border-borderWarm/60 text-xs text-inkFaint">
+            Also keep your Stripe receipt for reference
+          </p>
+        </article>
+
+        <!-- Step 3 -->
+        <article class="bg-card border border-borderWarm rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="w-8 h-8 rounded-full bg-paperAlt border border-borderWarm text-terracotta font-serif text-lg font-semibold flex items-center justify-center mb-4">
+              3
+            </div>
+            <h3 id="step3-title" class="font-semibold text-base text-ink mb-2">
+              Download Once & Save Safely
+            </h3>
+            <p id="step3-body" class="text-sm text-inkMuted leading-relaxed">
+              Your download link is single-use (one-time download and time-limited) to protect the author’s copyright. Open it on a reliable connection and save both the EPUB and PDF files right away.
+            </p>
+          </div>
+          <p id="step3-foot" class="mt-4 pt-3 border-t border-borderWarm/60 text-xs text-inkFaint">
+            Store a backup copy on your device
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Helpful Checklist for Readers -->
+    <section aria-labelledby="checklist-heading" class="bg-paperAlt/80 border border-borderWarm rounded-2xl p-6 sm:p-8">
+      <h2 id="checklist-heading" class="font-serif text-2xl sm:text-3xl font-normal text-ink mb-5">
+        Quick checklist before you download
+      </h2>
+
+      <ul class="space-y-4 text-sm sm:text-base text-inkMuted">
+        <li class="flex items-start gap-3.5">
+          <span class="mt-1 w-5 h-5 rounded-full bg-card border border-borderWarm text-terracotta flex items-center justify-center shrink-0 text-xs font-semibold" aria-hidden="true">✓</span>
+          <div>
+            <strong id="chk1-lead" class="text-ink font-medium">Finding your email:</strong>
+            <span id="chk1-text"> Search your inbox for “Joe’s Table”, “Clandestino Kitchen”, or your Stripe payment confirmation, and check Spam or Promotions folders.</span>
+          </div>
+        </li>
+
+        <li class="flex items-start gap-3.5">
+          <span class="mt-1 w-5 h-5 rounded-full bg-card border border-borderWarm text-terracotta flex items-center justify-center shrink-0 text-xs font-semibold" aria-hidden="true">✓</span>
+          <div>
+            <strong id="chk2-lead" class="text-ink font-medium">Using both formats:</strong>
+            <span id="chk2-text"> Your bundle includes the <strong>EPUB</strong> (ideal for e-readers and mobile reading apps) and the <strong>PDF</strong> (designed for full-bleed pages on tablets and desktops).</span>
+          </div>
+        </li>
+
+        <li class="flex items-start gap-3.5">
+          <span class="mt-1 w-5 h-5 rounded-full bg-card border border-borderWarm text-terracotta flex items-center justify-center shrink-0 text-xs font-semibold" aria-hidden="true">✓</span>
+          <div>
+            <strong id="chk3-lead" class="text-ink font-medium">Single-use link protection:</strong>
+            <span id="chk3-text"> Please do not forward or re-click a one-time download link after completing your download—each copy is licensed strictly for personal, non-commercial reading.</span>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <div class="editorial-rule w-full"></div>
+
+    <!-- Support & Publisher Imprint Block -->
+    <section aria-labelledby="support-heading" class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+      <div class="bg-card border border-borderWarm rounded-2xl p-6">
+        <p id="support-eyebrow" class="text-xs uppercase tracking-[0.14em] text-inkFaint font-medium mb-1.5">
+          Need Help With Your Download?
+        </p>
+        <h2 id="support-heading" class="font-serif text-2xl font-normal text-ink mb-2">
+          Direct reader support
+        </h2>
+        <p id="support-body" class="text-sm text-inkMuted leading-relaxed mb-4">
+          If your email hasn’t arrived after a few minutes or your download was interrupted, reach out with the email address used at checkout.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <a
+            href="mailto:book@joedcosta.com?subject=The%20Joe%27s%20Table%20Experience%20%E2%80%94%20Download%20Support"
+            class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-terracotta hover:bg-terracottaHover text-paper text-sm font-medium transition-colors"
+          >
+            book@joedcosta.com
+          </a>
+
+          <button
+            type="button"
+            id="copy-email-btn"
+            class="inline-flex items-center justify-center px-3.5 py-2.5 rounded-xl border border-borderWarm bg-paper hover:bg-paperAlt text-ink text-sm font-medium transition-colors"
+          >
+            <span id="copy-email-label">Copy email</span>
+          </button>
+        </div>
+
+        <p id="copy-feedback" role="status" aria-live="polite" class="mt-2.5 text-xs text-sage font-medium min-h-[1rem]"></p>
+      </div>
+
+      <div class="bg-card border border-borderWarm rounded-2xl p-6">
+        <p id="imprint-eyebrow" class="text-xs uppercase tracking-[0.14em] text-inkFaint font-medium mb-1.5">
+          Publisher & Imprint
+        </p>
+        <h3 id="imprint-heading" class="font-serif text-2xl font-normal text-ink mb-2">
+          CK Events Management & Hospitality Group LLC
+        </h3>
+        <p id="imprint-address" class="text-sm text-inkMuted leading-relaxed mb-3">
+          30 N Gould St Ste N, Sheridan, WY 82801, USA
+        </p>
+        <p id="imprint-note" class="text-xs text-inkFaint leading-relaxed">
+          Published for digital distribution via <a href="https://thebook.clandestino.kitchen" class="underline hover:text-ink">thebook.clandestino.kitchen</a> under the <span class="text-inkMuted font-medium">joedcosta.com</span> edition imprint. All copies remain subject to personal non-commercial use terms.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-borderWarm/80 bg-paperAlt/50 py-6 px-4 sm:px-6 mt-8">
+    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-inkFaint">
+      <p id="footer-left">
+        © <span id="year">2026</span> The Joe’s Table Experience · CK Events Management & Hospitality Group LLC
+      </p>
+      <div class="flex items-center gap-4">
+        <a href="https://thebook.clandestino.kitchen" class="hover:text-ink transition-colors">thebook.clandestino.kitchen</a>
+        <span>·</span>
+        <a href="mailto:book@joedcosta.com" class="hover:text-ink transition-colors">book@joedcosta.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const translations = {
+        en: {
+          title: "Order Confirmed — The Joe’s Table Experience",
+          navBack: "Back to Book Overview",
+          heroBadge: "Payment Confirmed via Stripe",
+          heroHeading: "Thank you — your order is on its way",
+          heroSubtitle: "Your one-off payment (€14.90) for <strong>The Joe’s Table Experience</strong> digital bundle (EPUB + PDF) has been received. Your personal edition is now being prepared and sent to the email address used at Stripe checkout.",
+          metaBundleLabel: "Bundle:",
+          metaBundleValue: "EPUB + Full-Bleed PDF · Personal-Use Edition",
+          metaDeliveryLabel: "Delivery:",
+          metaDeliveryValue: "Single-Use Link by Email",
+          stepsEyebrow: "Automated Fulfillment",
+          stepsHeading: "What happens next",
+          stepsTimeNote: "Usually arrives within a few minutes.",
+          step1Title: "Personal Edition & Copy Stamping",
+          step1Body: "We prepare your EPUB and PDF files in your selected language and stamp a unique sequential edition ID into the copy for personal-use traceability.",
+          step1Foot: "Protects authorship & personal license",
+          step2Title: "Check Your Inbox & Spam Folder",
+          step2Body: "Look for an email sent to the address you entered on Stripe containing your private, one-time download link—and check Spam or Promotions if it isn’t immediately visible.",
+          step2Foot: "Also keep your Stripe receipt for reference",
+          step3Title: "Download Once & Save Safely",
+          step3Body: "Your download link is single-use (one-time download and time-limited) to protect the author’s copyright. Open it on a reliable connection and save both the EPUB and PDF files right away.",
+          step3Foot: "Store a backup copy on your device",
+          checklistHeading: "Quick checklist before you download",
+          chk1Lead: "Finding your email:",
+          chk1Text: " Search your inbox for “Joe’s Table”, “Clandestino Kitchen”, or your Stripe payment confirmation, and check Spam or Promotions folders.",
+          chk2Lead: "Using both formats:",
+          chk2Text: " Your bundle includes the <strong>EPUB</strong> (ideal for e-readers and mobile reading apps) and the <strong>PDF</strong> (designed for full-bleed pages on tablets and desktops).",
+          chk3Lead: "Single-use link protection:",
+          chk3Text: " Please do not forward or re-click a one-time download link after completing your download—each copy is licensed strictly for personal, non-commercial reading.",
+          supportEyebrow: "Need Help With Your Download?",
+          supportHeading: "Direct reader support",
+          supportBody: "If your email hasn’t arrived after a few minutes or your download was interrupted, reach out with the email address used at checkout.",
+          copyEmailLabel: "Copy email",
+          copiedText: "Copied book@joedcosta.com to clipboard.",
+          imprintEyebrow: "Publisher & Imprint",
+          imprintNotePrefix: "Published for digital distribution via ",
+          imprintNoteSuffix: " under the joedcosta.com edition imprint. All copies remain subject to personal non-commercial use terms."
+        },
+        de: {
+          title: "Bestellung bestätigt — The Joe’s Table Experience",
+          navBack: "Zurück zur Buchübersicht",
+          heroBadge: "Zahlung über Stripe bestätigt",
+          heroHeading: "Vielen Dank — Ihre Ausgabe ist unterwegs",
+          heroSubtitle: "Ihre Einmalzahlung (€14,90) für das digitale Bundle <strong>The Joe’s Table Experience</strong> (EPUB + PDF) ist eingegangen. Ihre persönliche Ausgabe wird erstellt und an die bei Stripe angegebene E-Mail-Adresse gesendet.",
+          metaBundleLabel: "Bundle:",
+          metaBundleValue: "EPUB + Vollformat-PDF · Persönliche Ausgabe",
+          metaDeliveryLabel: "Zustellung:",
+          metaDeliveryValue: "Einmal-Downloadlink per E-Mail",
+          stepsEyebrow: "Automatisierte Auslieferung",
+          stepsHeading: "So geht es jetzt weiter",
+          stepsTimeNote: "Trifft in der Regel innerhalb weniger Minuten ein.",
+          step1Title: "Persönliche Ausgabe & Kennzeichnung",
+          step1Body: "Wir bereiten Ihre EPUB- und PDF-Dateien in der gewählten Sprache vor und versehen das Exemplar mit einer fortlaufenden Ausgaben-ID zur Nachvollziehbarkeit bei persönlicher Nutzung.",
+          step1Foot: "Schützt Urheberrecht & persönliche Lizenz",
+          step2Title: "Posteingang & Spam-Ordner prüfen",
+          step2Body: "Achten Sie auf eine E-Mail an Ihre Stripe-Adresse mit Ihrem persönlichen Einmal-Downloadlink — und prüfen Sie bei Bedarf auch Spam oder Werbung.",
+          step2Foot: "Bewahren Sie auch Ihren Stripe-Beleg auf",
+          step3Title: "Einmal herunterladen & sicher speichern",
+          step3Body: "Der Downloadlink ist zum Schutz des Urheberrechts nur einmalig (und zeitlich begrenzt) gültig. Öffnen Sie ihn mit stabiler Verbindung und speichern Sie EPUB sowie PDF sofort lokal.",
+          step3Foot: "Sicherungskopie auf Ihrem Gerät ablegen",
+          checklistHeading: "Kurze Checkliste vor dem Download",
+          chk1Lead: "E-Mail finden:",
+          chk1Text: " Suchen Sie nach „Joe’s Table“, „Clandestino Kitchen“ oder Ihrer Stripe-Bestätigung und prüfen Sie Spam- bzw. Werbeordner.",
+          chk2Lead: "Beide Formate nutzen:",
+          chk2Text: " Ihr Bundle enthält <strong>EPUB</strong> (ideal für E-Reader und Lese-Apps) sowie <strong>PDF</strong> (für volles Layout auf Tablet und Computer).",
+          chk3Lead: "Schutz durch Einmal-Link:",
+          chk3Text: " Bitte leiten Sie den Link nicht weiter und klicken Sie ihn nach dem Download nicht erneut an — jedes Exemplar ist ausschließlich für die persönliche, nicht-kommerzielle Lektüre lizenziert.",
+          supportEyebrow: "Fragen zum Download?",
+          supportHeading: "Direkter Leserservice",
+          supportBody: "Falls nach einigen Minuten keine E-Mail eingegangen ist oder der Download unterbrochen wurde, schreiben Sie uns mit der beim Kauf verwendeten E-Mail-Adresse.",
+          copyEmailLabel: "E-Mail kopieren",
+          copiedText: "book@joedcosta.com wurde in die Zwischenablage kopiert.",
+          imprintEyebrow: "Verlag & Impressum",
+          imprintNotePrefix: "Veröffentlicht für den digitalen Vertrieb über ",
+          imprintNoteSuffix: " unter dem Imprint joedcosta.com. Alle Exemplare unterliegen den Bedingungen für die persönliche, nicht-kommerzielle Nutzung."
+        },
+        es: {
+          title: "Pedido confirmado — The Joe’s Table Experience",
+          navBack: "Volver al resumen del libro",
+          heroBadge: "Pago confirmado mediante Stripe",
+          heroHeading: "Gracias — tu edición está en camino",
+          heroSubtitle: "Hemos recibido tu pago único (€14,90) por el paquete digital <strong>The Joe’s Table Experience</strong> (EPUB + PDF). Estamos preparando tu edición personal y enviándola al correo indicado en Stripe.",
+          metaBundleLabel: "Paquete:",
+          metaBundleValue: "EPUB + PDF a página completa · Uso personal",
+          metaDeliveryLabel: "Entrega:",
+          metaDeliveryValue: "Enlace de un solo uso por correo",
+          stepsEyebrow: "Entrega automatizada",
+          stepsHeading: "Qué ocurre a continuación",
+          stepsTimeNote: "Suele llegar en pocos minutos.",
+          step1Title: "Edición personal y código de copia",
+          step1Body: "Preparamos los archivos EPUB y PDF en el idioma elegido e incorporamos un identificador secuencial de edición para la trazabilidad de uso personal.",
+          step1Foot: "Protege la autoría y la licencia personal",
+          step2Title: "Revisa tu bandeja y correo no deseado",
+          step2Body: "Busca un mensaje en la dirección que usaste en Stripe con tu enlace privado de un solo uso, y revisa Spam o Promociones si no aparece al instante.",
+          step2Foot: "Conserva también tu recibo de Stripe",
+          step3Title: "Descarga una vez y guarda bien los archivos",
+          step3Body: "Para proteger los derechos de autor, el enlace es de un solo uso (y de duración limitada). Ábrelo con buena conexión y guarda tanto el EPUB como el PDF de inmediato.",
+          step3Foot: "Guarda una copia en tu dispositivo",
+          checklistHeading: "Lista rápida antes de descargar",
+          chk1Lead: "Localizar el correo:",
+          chk1Text: " Busca “Joe’s Table”, “Clandestino Kitchen” o la confirmación de Stripe, y revisa las carpetas de Spam o Promociones.",
+          chk2Lead: "Aprovechar ambos formatos:",
+          chk2Text: " El paquete incluye <strong>EPUB</strong> (ideal para lectores electrónicos y apps móviles) y <strong>PDF</strong> (pensado para ver el diseño completo en tableta u ordenador).",
+          chk3Lead: "Enlace de un solo uso:",
+          chk3Text: " Por favor, no reenvíes el enlace ni vuelvas a pulsarlo tras descargar: cada copia se licencia únicamente para lectura personal y no comercial.",
+          supportEyebrow: "¿Necesitas ayuda con tu descarga?",
+          supportHeading: "Soporte directo al lector",
+          supportBody: "Si pasados unos minutos no llega el correo o se interrumpe la descarga, escríbenos indicando el correo electrónico usado en el pago.",
+          copyEmailLabel: "Copiar correo",
+          copiedText: "Se copió book@joedcosta.com al portapapeles.",
+          imprintEyebrow: "Editorial y aviso legal",
+          imprintNotePrefix: "Publicado para distribución digital a través de ",
+          imprintNoteSuffix: " bajo el sello editorial joedcosta.com. Todos los ejemplares están sujetos a uso personal y no comercial."
+        },
+        pt: {
+          title: "Pedido confirmado — The Joe’s Table Experience",
+          navBack: "Voltar à visão geral do livro",
+          heroBadge: "Pagamento confirmado via Stripe",
+          heroHeading: "Obrigado — o seu exemplar está a caminho",
+          heroSubtitle: "Recebemos o seu pagamento único (€14,90) pelo pacote digital <strong>The Joe’s Table Experience</strong> (EPUB + PDF). A sua edição pessoal está a ser preparada e enviada para o e-mail usado no checkout da Stripe.",
+          metaBundleLabel: "Pacote:",
+          metaBundleValue: "EPUB + PDF página inteira · Uso pessoal",
+          metaDeliveryLabel: "Entrega:",
+          metaDeliveryValue: "Link de utilização única por e-mail",
+          stepsEyebrow: "Envio automatizado",
+          stepsHeading: "O que acontece a seguir",
+          stepsTimeNote: "Costuma chegar em poucos minutos.",
+          step1Title: "Edição pessoal e identificação de cópia",
+          step1Body: "Preparamos os ficheiros EPUB e PDF no idioma escolhido e inserimos um código sequencial de edição para rastreabilidade de uso pessoal.",
+          step1Foot: "Protege a autoria e a licença pessoal",
+          step2Title: "Verifique a caixa de entrada e o spam",
+          step2Body: "Procure uma mensagem no e-mail indicado na Stripe com o seu link privado de utilização única — e veja também as pastas Spam ou Promoções.",
+          step2Foot: "Guarde também o recibo da Stripe",
+          step3Title: "Descarregue uma vez e guarde em segurança",
+          step3Body: "Para proteger os direitos de autor, o link é de utilização única (e por tempo limitado). Abra-o com ligação estável e guarde logo o EPUB e o PDF.",
+          step3Foot: "Mantenha uma cópia no seu dispositivo",
+          checklistHeading: "Lista rápida antes de descarregar",
+          chk1Lead: "Encontrar o e-mail:",
+          chk1Text: " Pesquise por “Joe’s Table”, “Clandestino Kitchen” ou pela confirmação da Stripe, e verifique as pastas de Spam ou Promoções.",
+          chk2Lead: "Usar os dois formatos:",
+          chk2Text: " O pacote inclui <strong>EPUB</strong> (ideal para e-readers e aplicações móveis) e <strong>PDF</strong> (para leitura com layout integral em tablets e computadores).",
+          chk3Lead: "Link de utilização única:",
+          chk3Text: " Não partilhe o link nem volte a clicar após concluir o download — cada cópia destina-se exclusivamente a leitura pessoal e não comercial.",
+          supportEyebrow: "Precisa de ajuda com o download?",
+          supportHeading: "Apoio direto ao leitor",
+          supportBody: "Se o e-mail não chegar após alguns minutos ou se o download falhar, contacte-nos usando o mesmo e-mail do pagamento.",
+          copyEmailLabel: "Copiar e-mail",
+          copiedText: "book@joedcosta.com copiado para a área de transferência.",
+          imprintEyebrow: "Editora e ficha técnica",
+          imprintNotePrefix: "Publicado para distribuição digital através de ",
+          imprintNoteSuffix: " sob a chancela editorial joedcosta.com. Todos os exemplares regem-se por utilização pessoal e não comercial."
+        }
+      };
+
+      const buttons = document.querySelectorAll(".lang-btn");
+
+      function applyLanguage(lang) {
+        const dict = translations[lang] || translations.en;
+        document.documentElement.lang = lang;
+        document.title = dict.title;
+
+        document.getElementById("nav-back").textContent = dict.navBack;
+        document.getElementById("hero-badge").textContent = dict.heroBadge;
+        document.getElementById("hero-heading").textContent = dict.heroHeading;
+        document.getElementById("hero-subtitle").innerHTML = dict.heroSubtitle;
+        document.getElementById("meta-bundle-label").textContent = dict.metaBundleLabel;
+        document.getElementById("meta-bundle-value").textContent = dict.metaBundleValue;
+        document.getElementById("meta-delivery-label").textContent = dict.metaDeliveryLabel;
+        document.getElementById("meta-delivery-value").textContent = dict.metaDeliveryValue;
+
+        document.getElementById("steps-eyebrow").textContent = dict.stepsEyebrow;
+        document.getElementById("steps-heading").textContent = dict.stepsHeading;
+        document.getElementById("steps-time-note").textContent = dict.stepsTimeNote;
+
+        document.getElementById("step1-title").textContent = dict.step1Title;
+        document.getElementById("step1-body").textContent = dict.step1Body;
+        document.getElementById("step1-foot").textContent = dict.step1Foot;
+
+        document.getElementById("step2-title").textContent = dict.step2Title;
+        document.getElementById("step2-body").textContent = dict.step2Body;
+        document.getElementById("step2-foot").textContent = dict.step2Foot;
+
+        document.getElementById("step3-title").textContent = dict.step3Title;
+        document.getElementById("step3-body").textContent = dict.step3Body;
+        document.getElementById("step3-foot").textContent = dict.step3Foot;
+
+        document.getElementById("checklist-heading").textContent = dict.checklistHeading;
+        document.getElementById("chk1-lead").textContent = dict.chk1Lead;
+        document.getElementById("chk1-text").textContent = dict.chk1Text;
+        document.getElementById("chk2-lead").textContent = dict.chk2Lead;
+        document.getElementById("chk2-text").innerHTML = dict.chk2Text;
+        document.getElementById("chk3-lead").textContent = dict.chk3Lead;
+        document.getElementById("chk3-text").textContent = dict.chk3Text;
+
+        document.getElementById("support-eyebrow").textContent = dict.supportEyebrow;
+        document.getElementById("support-heading").textContent = dict.supportHeading;
+        document.getElementById("support-body").textContent = dict.supportBody;
+        document.getElementById("copy-email-label").textContent = dict.copyEmailLabel;
+
+        document.getElementById("imprint-eyebrow").textContent = dict.imprintEyebrow;
+        const imprintNote = document.getElementById("imprint-note");
+        imprintNote.innerHTML =
+          dict.imprintNotePrefix +
+          '<a href="https://thebook.clandestino.kitchen" class="underline hover:text-ink">thebook.clandestino.kitchen</a>' +
+          dict.imprintNoteSuffix;
+
+        buttons.forEach((btn) => {
+          const isActive = btn.dataset.lang === lang;
+          btn.className = isActive
+            ? "lang-btn px-2.5 py-1 rounded-full transition-colors bg-ink text-paper"
+            : "lang-btn px-2.5 py-1 rounded-full transition-colors text-inkMuted hover:text-ink";
+        });
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const selected = btn.dataset.lang;
+          applyLanguage(selected);
+          try {
+            localStorage.setItem("jte_thank_you_lang", selected);
+          } catch (_) {}
+        });
+      });
+
+      // Optional URL query parameter (?lang=de|es|pt|en) or saved preference
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const queryLang = (params.get("lang") || "").toLowerCase();
+        const savedLang = localStorage.getItem("jte_thank_you_lang");
+        const initialLang = translations[queryLang] ? queryLang : (translations[savedLang] ? savedLang : "en");
+        applyLanguage(initialLang);
+      } catch (_) {
+        applyLanguage("en");
+      }
+
+      // Copy support email with fallback
+      const copyBtn = document.getElementById("copy-email-btn");
+      const feedbackEl = document.getElementById("copy-feedback");
+      copyBtn.addEventListener("click", function () {
+        const currentLang = document.documentElement.lang || "en";
+        const msg = (translations[currentLang] || translations.en).copiedText;
+        const tempInput = document.createElement("input");
+        tempInput.value = "book@joedcosta.com";
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        try {
+          document.execCommand("copy");
+          feedbackEl.textContent = msg;
+        } catch (_) {
+          feedbackEl.textContent = "book@joedcosta.com";
+        }
+        document.body.removeChild(tempInput);
+      });
+
+      // Current year guard
+      const yearEl = document.getElementById("year");
+      if (yearEl) {
+        yearEl.textContent = String(Math.max(2026, new Date().getFullYear()));
+      }
+    })();
+  </script>
+</body>
+</html>
