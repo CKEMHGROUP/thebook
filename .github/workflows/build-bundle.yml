@@ -32,14 +32,29 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f "fulfillment-repo/requirements.txt" ]; then
+            pip install -r fulfillment-repo/requirements.txt
+          fi
+          pip install pypdf
+
       - name: Build stamped bundle ZIP
         shell: bash
         run: |
           set -euo pipefail
           EDITION_CODE="${{ inputs.edition_code }}"
-          LANG_CODE="${{ inputs.lang }}"
+          LANG_CODE="$(echo "${{ inputs.lang }}" | tr '[:lower:]' '[:upper:]')"
           ZIP_NAME="${{ inputs.r2_key }}"
+          LANG_DIR="fulfillment-repo/Book_${LANG_CODE}"
+          rm -rf dist/bundle
           mkdir -p dist/bundle
+
+          if [ ! -d "$LANG_DIR" ]; then
+            echo "ERROR: Language folder not found: $LANG_DIR" >&2
+            exit 1
+          fi
 
           if [ -f "fulfillment-repo/scripts/build_bundle.py" ]; then
             python3 fulfillment-repo/scripts/build_bundle.py --edition "$EDITION_CODE" --lang "$LANG_CODE" --out "dist/bundle"
@@ -47,11 +62,11 @@ jobs:
 
           printf "Edition: %s\nLanguage: %s\n" "$EDITION_CODE" "$LANG_CODE" > "dist/bundle/EDITION_INFO.txt"
 
-          find fulfillment-repo -not -path '*/.git*' \( -iname "*.epub" -o -iname "*.pdf" \) \
+          find "$LANG_DIR" -not -path '*/.git*' \( -iname "*.epub" -o -iname "*.pdf" \) \
             -exec cp -v {} "dist/bundle/" \;
 
           if ! ls dist/bundle/*.epub dist/bundle/*.pdf >/dev/null 2>&1; then
-            echo "ERROR: No EPUB or PDF files found in CKEMHGROUP/ebook-fulfillment" >&2
+            echo "ERROR: No EPUB or PDF files found in $LANG_DIR" >&2
             exit 1
           fi
 
