@@ -1,25 +1,38 @@
-name: Build Stamped Bundle and Upload to R2
+name: Build Stamped Book Bundle
 
 on:
   workflow_dispatch:
     inputs:
       edition_code:
-        description: 'Edition code, e.g. JTE-EN-0002'
+        description: "Unique edition code (e.g., JTE-EN-0001)"
         required: true
         type: string
       lang:
-        description: 'Language code, e.g. EN'
+        description: "Book language (EN, DE, ES, PT)"
         required: true
         type: string
       r2_key:
-        description: 'Target R2 object key, e.g. JTE-EN-0002.zip'
+        description: "Destination object key in Cloudflare R2"
         required: true
         type: string
+      pdf_name:
+        description: "Root PDF filename inside Book_<LANG>"
+        required: false
+        type: string
+        default: ""
+      target_xhtml:
+        description: "Target XHTML filename inside OEBPS"
+        required: false
+        type: string
+        default: "impressum.xhtml"
 
 jobs:
   build-and-upload:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout thebook repository
+        uses: actions/checkout@v4
+
       - name: Checkout ebook-fulfillment repository
         uses: actions/checkout@v4
         with:
@@ -27,73 +40,73 @@ jobs:
           token: ${{ secrets.GH_WORKFLOW_TOKEN }}
           path: fulfillment-repo
 
-      - name: Set up Python
+      - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: "3.11"
 
       - name: Install Python dependencies
         run: |
-          set -euo pipefail
           python -m pip install --upgrade pip
+          pip install pypdf reportlab
           if [ -f "fulfillment-repo/requirements.txt" ]; then
             pip install -r fulfillment-repo/requirements.txt
           fi
-          pip install pypdf reportlab
 
-      - name: Build stamped bundle ZIP
+      - name: Resolve inputs and source paths
+        id: resolve
         shell: bash
         run: |
-          set -euo pipefail
-          EDITION_CODE="${{ inputs.edition_code }}"
-          LANG_CODE="$(echo "${{ inputs.lang }}" | tr '[:lower:]' '[:upper:]')"
-          BOOK_DIR="fulfillment-repo/Book_${LANG_CODE}"
+          LANG_UPPER=$(echo "${{ inputs.lang }}" | tr '[:lower:]' '[:upper:]' | xargs)
+          BOOK_DIR="Book_${LANG_UPPER}"
 
-          if [ ! -d "$BOOK_DIR" ]; then
-            echo "ERROR: Language folder not found: $BOOK_DIR" >&2
+          if [ ! -d "${BOOK_DIR}" ]; then
+            echo "Error: Book directory not found: ${BOOK_DIR}"
             exit 1
           fi
 
-          PDF_PATH="$(find "$BOOK_DIR" -maxdepth 2 -iname "*.pdf" | head -n 1 || true)"
-          if [ -z "$PDF_PATH" ]; then
-            echo "ERROR: No PDF file found in $BOOK_DIR" >&2
-            exit 1
-          fi
-          PDF_NAME="$(basename "$PDF_PATH")"
-
-          XHTML_NAME="impressum.xhtml"
-          if [ ! -f "${BOOK_DIR}/OEBPS/${XHTML_NAME}" ]; then
-            FOUND_XHTML="$(find "${BOOK_DIR}/OEBPS" -maxdepth 1 -iname "*.xhtml" | head -n 1 || true)"
-            if [ -n "$FOUND_XHTML" ]; then
-              XHTML_NAME="$(basename "$FOUND_XHTML")"
-            fi
+          PDF_NAME="${{ inputs.pdf_name }}"
+          if [ -z "${PDF_NAME}" ]; then
+            PDF_NAME=$(find "${BOOK_DIR}" -maxdepth 1 -type f -name "*.pdf" -printf "%f\n" | head -n 1)
           fi
 
-          echo "Running build_bundle.py with --lang ${LANG_CODE} --code ${EDITION_CODE} --pdf-name ${PDF_NAME} --xhtml ${XHTML_NAME}"
-          python3 fulfillment-repo/scripts/build_bundle.py \
-            --lang "$LANG_CODE" \
-            --code "$EDITION_CODE" \
-            --pdf-name "$PDF_NAME" \
-            --xhtml "$XHTML_NAME"
-
-          BUILT_ZIP="fulfillment-repo/output/${EDITION_CODE}.zip"
-          if [ ! -f "$BUILT_ZIP" ]; then
-            echo "ERROR: Expected built ZIP not found at $BUILT_ZIP" >&2
+          if [ -z "${PDF_NAME}" ] || [ ! -f "${BOOK_DIR}/${PDF_NAME}" ]; then
+            echo "Error: Target PDF not found in ${BOOK_DIR}"
             exit 1
           fi
 
-          cp "$BUILT_ZIP" "bundle-upload.zip"
-          ls -lh "bundle-upload.zip"
-          unzip -l "bundle-upload.zip"
+          XHTML_NAME="${{ inputs.target_xhtml }}"
+          if [ -z "${XHTML_NAME}" ]; then
+            XHTML_NAME="impressum.xhtml"
+          fi
 
-      - name: Upload ZIP to Cloudflare R2
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          AWS_DEFAULT_REGION: auto
+          echo "lang_upper=${LANG_UPPER}" >> "$GITHUB_OUTPUT"
+          echo "pdf_name=${PDF_NAME}" >> "$GITHUB_OUTPUT"
+          echo "target_xhtml=${XHTML_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Run bundle stamping script
+        shell: bash
         run: |
-          set -euo pipefail
-          pip install --quiet awscli
-          aws s3 cp "bundle-upload.zip" \
-            "s3://jte-book-bundles/${{ inputs.r2_key }}" \
-            --endpoint-url "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
+          python fulfillment-repo/scripts/build_bundle.py \
+            --lang "${{ steps.resolve.outputs.lang_upper }}" \
+            --code "${{ inputs.edition_code }}" \
+            --pdf-name "${{ steps.resolve.outputs.pdf_name }}" \
+            --xhtml "${{ steps.resolve.outputs.target_xhtml }}"
+
+          cp "output/${{ inputs.edition_code }}.zip" bundle-upload.zip
+          ls -lh bundle-upload.zip
+          unzip -l bundle-upload.zip
+
+      - name: Configure AWS CLI for Cloudflare R2
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.R2_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          aws-region: auto
+
+      - name: Upload bundle to Cloudflare R2
+        shell: bash
+        env:
+          R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+        run: |
+          aws s3 cp bundle-upload.zip "s3://jte-book-bundles/${{ inputs.r2_key }}" --endpoint-url "${R2_ENDPOINT}"
