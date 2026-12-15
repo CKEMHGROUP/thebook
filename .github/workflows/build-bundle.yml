@@ -97,3 +97,20 @@ jobs:
           aws s3 cp "bundle-upload.zip" \
             "s3://jte-book-bundles/${{ inputs.r2_key }}" \
             --endpoint-url "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
+```[cite: 4]
+
+<Steps>
+  <Step subtitle="thebook Repo · 2 min" title="Save build-bundle.yml on main">
+    Paste the YAML above into `.github/workflows/build-bundle.yml` in `CKEMHGROUP/thebook` and commit it to `main`[cite: 4, 7].
+    *Verification:* GitHub shows the updated `.github/workflows/build-bundle.yml` on the `main` branch with no YAML syntax warnings.
+  </Step>
+  <Step subtitle="GitHub Actions · 2 min" title="Trigger the Workflow">
+    Open **Actions** → **Build Stamped Bundle and Upload to R2** → **Run workflow**, and enter `edition_code`, `lang`, and `r2_key`[cite: 4].
+    *Verification:* The run starts under `build-and-upload` and progresses past **Checkout ebook-fulfillment repository** and **Install Python dependencies**[cite: 4].
+  </Step>
+</Steps>
+
+<ElicitationsGroup message="What happens when you run this workflow?">
+  <Elicitation label="Workflow passed and uploaded" query="I saved build-bundle.yml, ran the workflow, and it uploaded the ZIP to R2."/>
+  <Elicitation label="Hit another build error" query="I saved build-bundle.yml and ran the workflow, but hit another error."/>
+</ElicitationsGroup>
