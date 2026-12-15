@@ -34,6 +34,7 @@ jobs:
 
       - name: Install Python dependencies
         run: |
+          set -euo pipefail
           python -m pip install --upgrade pip
           if [ -f "fulfillment-repo/requirements.txt" ]; then
             pip install -r fulfillment-repo/requirements.txt
@@ -46,33 +47,44 @@ jobs:
           set -euo pipefail
           EDITION_CODE="${{ inputs.edition_code }}"
           LANG_CODE="$(echo "${{ inputs.lang }}" | tr '[:lower:]' '[:upper:]')"
-          ZIP_NAME="${{ inputs.r2_key }}"
-          LANG_DIR="fulfillment-repo/Book_${LANG_CODE}"
-          rm -rf dist/bundle
-          mkdir -p dist/bundle
+          BOOK_DIR="fulfillment-repo/Book_${LANG_CODE}"
 
-          if [ ! -d "$LANG_DIR" ]; then
-            echo "ERROR: Language folder not found: $LANG_DIR" >&2
+          if [ ! -d "$BOOK_DIR" ]; then
+            echo "ERROR: Language folder not found: $BOOK_DIR" >&2
             exit 1
           fi
 
-          if [ -f "fulfillment-repo/scripts/build_bundle.py" ]; then
-            python3 fulfillment-repo/scripts/build_bundle.py --edition "$EDITION_CODE" --lang "$LANG_CODE" --out "dist/bundle"
+          PDF_PATH="$(find "$BOOK_DIR" -maxdepth 2 -iname "*.pdf" | head -n 1 || true)"
+          if [ -z "$PDF_PATH" ]; then
+            echo "ERROR: No PDF file found in $BOOK_DIR" >&2
+            exit 1
+          fi
+          PDF_NAME="$(basename "$PDF_PATH")"
+
+          XHTML_NAME="impressum.xhtml"
+          if [ ! -f "${BOOK_DIR}/OEBPS/${XHTML_NAME}" ]; then
+            FOUND_XHTML="$(find "${BOOK_DIR}/OEBPS" -maxdepth 1 -iname "*.xhtml" | head -n 1 || true)"
+            if [ -n "$FOUND_XHTML" ]; then
+              XHTML_NAME="$(basename "$FOUND_XHTML")"
+            fi
           fi
 
-          printf "Edition: %s\nLanguage: %s\n" "$EDITION_CODE" "$LANG_CODE" > "dist/bundle/EDITION_INFO.txt"
+          echo "Running build_bundle.py with --lang ${LANG_CODE} --code ${EDITION_CODE} --pdf-name ${PDF_NAME} --xhtml ${XHTML_NAME}"
+          python3 fulfillment-repo/scripts/build_bundle.py \
+            --lang "$LANG_CODE" \
+            --code "$EDITION_CODE" \
+            --pdf-name "$PDF_NAME" \
+            --xhtml "$XHTML_NAME"
 
-          find "$LANG_DIR" -not -path '*/.git*' \( -iname "*.epub" -o -iname "*.pdf" \) \
-            -exec cp -v {} "dist/bundle/" \;
-
-          if ! ls dist/bundle/*.epub dist/bundle/*.pdf >/dev/null 2>&1; then
-            echo "ERROR: No EPUB or PDF files found in $LANG_DIR" >&2
+          BUILT_ZIP="fulfillment-repo/output/${EDITION_CODE}.zip"
+          if [ ! -f "$BUILT_ZIP" ]; then
+            echo "ERROR: Expected built ZIP not found at $BUILT_ZIP" >&2
             exit 1
           fi
 
-          (cd dist/bundle && zip -r "../../${ZIP_NAME}" .)
-          ls -lh "${ZIP_NAME}"
-          unzip -l "${ZIP_NAME}"
+          cp "$BUILT_ZIP" "bundle-upload.zip"
+          ls -lh "bundle-upload.zip"
+          unzip -l "bundle-upload.zip"
 
       - name: Upload ZIP to Cloudflare R2
         env:
@@ -82,6 +94,6 @@ jobs:
         run: |
           set -euo pipefail
           pip install --quiet awscli
-          aws s3 cp "${{ inputs.r2_key }}" \
+          aws s3 cp "bundle-upload.zip" \
             "s3://jte-book-bundles/${{ inputs.r2_key }}" \
             --endpoint-url "https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com"
