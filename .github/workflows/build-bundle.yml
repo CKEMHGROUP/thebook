@@ -58,10 +58,16 @@ jobs:
         shell: bash
         run: |
           LANG_UPPER=$(echo "${{ inputs.lang }}" | tr '[:lower:]' '[:upper:]' | xargs)
-          BOOK_DIR="Book_${LANG_UPPER}"
+          BOOK_DIR=""
+          for candidate in "fulfillment-repo/Book_${LANG_UPPER}" "Book_${LANG_UPPER}"; do
+            if [ -d "${candidate}" ]; then
+              BOOK_DIR="${candidate}"
+              break
+            fi
+          done
 
-          if [ ! -d "${BOOK_DIR}" ]; then
-            echo "Error: Book directory not found: ${BOOK_DIR}"
+          if [ -z "${BOOK_DIR}" ]; then
+            echo "Error: Book directory not found for Book_${LANG_UPPER}"
             exit 1
           fi
 
@@ -76,10 +82,9 @@ jobs:
           fi
 
           XHTML_NAME="${{ inputs.target_xhtml }}"
-          if [ -z "${XHTML_NAME}" ]; then
-            XHTML_NAME="impressum.xhtml"
-          fi
+          [ -z "${XHTML_NAME}" ] && XHTML_NAME="impressum.xhtml"
 
+          echo "book_dir=${BOOK_DIR}" >> "$GITHUB_OUTPUT"
           echo "lang_upper=${LANG_UPPER}" >> "$GITHUB_OUTPUT"
           echo "pdf_name=${PDF_NAME}" >> "$GITHUB_OUTPUT"
           echo "target_xhtml=${XHTML_NAME}" >> "$GITHUB_OUTPUT"
@@ -91,7 +96,8 @@ jobs:
             --lang "${{ steps.resolve.outputs.lang_upper }}" \
             --code "${{ inputs.edition_code }}" \
             --pdf-name "${{ steps.resolve.outputs.pdf_name }}" \
-            --xhtml "${{ steps.resolve.outputs.target_xhtml }}"
+            --xhtml "${{ steps.resolve.outputs.target_xhtml }}" \
+            --book-dir "${{ steps.resolve.outputs.book_dir }}"
 
           cp "output/${{ inputs.edition_code }}.zip" bundle-upload.zip
           ls -lh bundle-upload.zip
