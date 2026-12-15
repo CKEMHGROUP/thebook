@@ -15,11 +15,6 @@ on:
         description: "Destination object key in Cloudflare R2"
         required: true
         type: string
-      pdf_name:
-        description: "Root PDF filename inside Book_<LANG>"
-        required: false
-        type: string
-        default: ""
       target_xhtml:
         description: "Target XHTML filename inside OEBPS"
         required: false
@@ -48,7 +43,6 @@ jobs:
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pypdf reportlab
           if [ -f "fulfillment-repo/requirements.txt" ]; then
             pip install -r fulfillment-repo/requirements.txt
           fi
@@ -71,22 +65,11 @@ jobs:
             exit 1
           fi
 
-          PDF_NAME="${{ inputs.pdf_name }}"
-          if [ -z "${PDF_NAME}" ]; then
-            PDF_NAME=$(find "${BOOK_DIR}" -maxdepth 1 -type f -name "*.pdf" -printf "%f\n" | head -n 1)
-          fi
-
-          if [ -z "${PDF_NAME}" ] || [ ! -f "${BOOK_DIR}/${PDF_NAME}" ]; then
-            echo "Error: Target PDF not found in ${BOOK_DIR}"
-            exit 1
-          fi
-
           XHTML_NAME="${{ inputs.target_xhtml }}"
           [ -z "${XHTML_NAME}" ] && XHTML_NAME="impressum.xhtml"
 
           echo "book_dir=${BOOK_DIR}" >> "$GITHUB_OUTPUT"
           echo "lang_upper=${LANG_UPPER}" >> "$GITHUB_OUTPUT"
-          echo "pdf_name=${PDF_NAME}" >> "$GITHUB_OUTPUT"
           echo "target_xhtml=${XHTML_NAME}" >> "$GITHUB_OUTPUT"
 
       - name: Run bundle stamping script
@@ -95,7 +78,6 @@ jobs:
           python fulfillment-repo/scripts/build_bundle.py \
             --lang "${{ steps.resolve.outputs.lang_upper }}" \
             --code "${{ inputs.edition_code }}" \
-            --pdf-name "${{ steps.resolve.outputs.pdf_name }}" \
             --xhtml "${{ steps.resolve.outputs.target_xhtml }}" \
             --book-dir "${{ steps.resolve.outputs.book_dir }}"
 
