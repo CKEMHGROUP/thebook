@@ -595,12 +595,21 @@
           bodyEl.innerHTML = `
             <p class="mb-4 text-ink">${escapeHtml(dict.statusReadyText)}</p>
             <a
+              id="jte-download-link"
               href="${escapeHtml(data.downloadUrl)}"
+              rel="noopener"
               class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-sage hover:opacity-95 text-paper text-sm font-medium transition-opacity"
             >
               ${escapeHtml(dict.statusDownloadCta)}
             </a>
           `;
+          const dlLink = document.getElementById("jte-download-link");
+          if (dlLink) {
+            dlLink.addEventListener("click", function () {
+              clearPollTimer();
+              pollTimer = setTimeout(() => pollOrderStatus(0), 2000);
+            });
+          }
           return;
         }
 
@@ -729,6 +738,12 @@
 
       renderOrderStatus({ kind: "checking" });
       pollOrderStatus(0);
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible" && sessionId) {
+          pollOrderStatus(0);
+        }
+      });
 
       // Copy support email with fallback
       const copyBtn = document.getElementById("copy-email-btn");
