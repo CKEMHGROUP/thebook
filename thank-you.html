@@ -528,6 +528,7 @@
       let activeLang = "en";
       let latestStatusPayload = null;
       let pollTimer = null;
+      let postDownloadChecks = 0;
 
       function escapeHtml(str) {
         return String(str || "")
@@ -607,6 +608,7 @@
           if (dlLink) {
             dlLink.addEventListener("click", function () {
               clearPollTimer();
+              postDownloadChecks = 6;
               pollTimer = setTimeout(() => pollOrderStatus(0), 2000);
             });
           }
@@ -722,13 +724,20 @@
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
+          if (data.status === "already_downloaded") {
+            postDownloadChecks = 0;
+          }
           renderOrderStatus({ kind: "ok", data });
 
           if (data.status === "processing" && attempt < MAX_POLLS) {
             pollTimer = setTimeout(() => pollOrderStatus(attempt + 1), POLL_INTERVAL_MS);
+          } else if (postDownloadChecks > 0) {
+            postDownloadChecks -= 1;
+            pollTimer = setTimeout(() => pollOrderStatus(attempt + 1), POLL_INTERVAL_MS);
           }
         } catch (_) {
-          if (attempt < 3) {
+          if (attempt < 3 || postDownloadChecks > 0) {
+            if (postDownloadChecks > 0) postDownloadChecks -= 1;
             pollTimer = setTimeout(() => pollOrderStatus(attempt + 1), POLL_INTERVAL_MS);
             return;
           }
