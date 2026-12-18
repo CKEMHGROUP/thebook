@@ -115,6 +115,21 @@
       </div>
     </section>
 
+    <!-- Live Fulfillment Status Card -->
+    <section id="jte-order-status-card" aria-live="polite" class="bg-paperAlt/80 border border-borderWarm rounded-2xl p-6 sm:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <p id="status-eyebrow" class="text-xs uppercase tracking-[0.16em] text-terracotta font-semibold">
+          Live Order Status
+        </p>
+        <span id="status-pill" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-card border border-borderWarm text-inkMuted">
+          Checking
+        </span>
+      </div>
+      <div id="jte-status-body" class="text-sm sm:text-base text-inkMuted leading-relaxed">
+        Checking your order status…
+      </div>
+    </section>
+
     <!-- What Happens Next (3 Clear Steps) -->
     <section aria-labelledby="steps-heading" class="space-y-5">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
@@ -289,6 +304,9 @@
 
   <script>
     (function () {
+      const WORKER_BASE = 'https://jte-factory-worker.mr-charly-brown.workers.dev';
+      const DOWNLOAD_LABEL = "J.D'Costa Andrade - The Joes Table Experience.zip";
+
       const translations = {
         en: {
           title: "Order Confirmed — The Joe’s Table Experience",
@@ -300,6 +318,19 @@
           metaBundleValue: "EPUB + Full-Bleed PDF · Personal-Use Edition",
           metaDeliveryLabel: "Delivery:",
           metaDeliveryValue: "Single-Use Link by Email",
+          statusEyebrow: "Live Order Status",
+          statusCheckingPill: "Checking",
+          statusProcessingPill: "Processing",
+          statusReadyPill: "Ready",
+          statusPendingPill: "Queued (24h)",
+          statusUsedPill: "Used",
+          statusMissingSession: "Missing checkout session parameter. Please check your email for your one-time download link.",
+          statusProcessing: "Finalizing your payment and assigning your personal copy…",
+          statusReadyText: "Your one-time bundle is ready for download.",
+          statusDownloadCta: "Download " + DOWNLOAD_LABEL,
+          statusAlreadyDownloaded: "This one-time download link has already been used. Check your email or contact support.",
+          statusPending24h: "We’re preparing your personalized copy (order {orderId}). Your one-time download link will arrive by email within 24 hours.",
+          statusFetchError: "Could not verify live status right now. Please check your email for your download link.",
           stepsEyebrow: "Automated Fulfillment",
           stepsHeading: "What happens next",
           stepsTimeNote: "Usually arrives within a few minutes.",
@@ -338,6 +369,19 @@
           metaBundleValue: "EPUB + Vollformat-PDF · Persönliche Ausgabe",
           metaDeliveryLabel: "Zustellung:",
           metaDeliveryValue: "Einmal-Downloadlink per E-Mail",
+          statusEyebrow: "Live-Bestellstatus",
+          statusCheckingPill: "Prüfe",
+          statusProcessingPill: "In Arbeit",
+          statusReadyPill: "Bereit",
+          statusPendingPill: "Warteschlange (24h)",
+          statusUsedPill: "Verwendet",
+          statusMissingSession: "Fehlende Checkout-Session. Bitte prüfen Sie Ihre E-Mails für Ihren Einmal-Downloadlink.",
+          statusProcessing: "Zahlung wird abgeschlossen und Ihr persönliches Exemplar zugewiesen…",
+          statusReadyText: "Ihr Einmal-Bundle steht zum Download bereit.",
+          statusDownloadCta: DOWNLOAD_LABEL + " herunterladen",
+          statusAlreadyDownloaded: "Dieser Einmal-Downloadlink wurde bereits verwendet. Prüfen Sie Ihre E-Mails oder kontaktieren Sie den Support.",
+          statusPending24h: "Wir bereiten Ihr persönliches Exemplar vor (Bestellung {orderId}). Ihr Einmal-Link kommt innerhalb von 24 Stunden per E-Mail.",
+          statusFetchError: "Der Live-Status konnte gerade nicht geprüft werden. Bitte prüfen Sie Ihre E-Mails.",
           stepsEyebrow: "Automatisierte Auslieferung",
           stepsHeading: "So geht es jetzt weiter",
           stepsTimeNote: "Trifft in der Regel innerhalb weniger Minuten ein.",
@@ -376,6 +420,19 @@
           metaBundleValue: "EPUB + PDF a página completa · Uso personal",
           metaDeliveryLabel: "Entrega:",
           metaDeliveryValue: "Enlace de un solo uso por correo",
+          statusEyebrow: "Estado del pedido en vivo",
+          statusCheckingPill: "Comprobando",
+          statusProcessingPill: "Procesando",
+          statusReadyPill: "Listo",
+          statusPendingPill: "En cola (24h)",
+          statusUsedPill: "Usado",
+          statusMissingSession: "Falta el identificador de sesión. Revisa tu correo para tu enlace de un solo uso.",
+          statusProcessing: "Confirmando el pago y asignando tu copia personal…",
+          statusReadyText: "Tu paquete de un solo uso está listo para descargar.",
+          statusDownloadCta: "Descargar " + DOWNLOAD_LABEL,
+          statusAlreadyDownloaded: "Este enlace de un solo uso ya fue utilizado. Revisa tu correo o contacta con soporte.",
+          statusPending24h: "Estamos preparando tu copia personalizada (pedido {orderId}). Recibirás el enlace por correo en menos de 24 horas.",
+          statusFetchError: "No se pudo comprobar el estado en vivo ahora mismo. Revisa tu correo.",
           stepsEyebrow: "Entrega automatizada",
           stepsHeading: "Qué ocurre a continuación",
           stepsTimeNote: "Suele llegar en pocos minutos.",
@@ -414,6 +471,19 @@
           metaBundleValue: "EPUB + PDF página inteira · Uso pessoal",
           metaDeliveryLabel: "Entrega:",
           metaDeliveryValue: "Link de utilização única por e-mail",
+          statusEyebrow: "Estado do pedido em direto",
+          statusCheckingPill: "A verificar",
+          statusProcessingPill: "A processar",
+          statusReadyPill: "Pronto",
+          statusPendingPill: "Em fila (24h)",
+          statusUsedPill: "Utilizado",
+          statusMissingSession: "Sessão de checkout em falta. Verifique o seu e-mail para o link de utilização única.",
+          statusProcessing: "A confirmar o pagamento e a atribuir o seu exemplar…",
+          statusReadyText: "O seu pacote de utilização única está pronto para download.",
+          statusDownloadCta: "Descarregar " + DOWNLOAD_LABEL,
+          statusAlreadyDownloaded: "Este link de utilização única já foi utilizado. Verifique o seu e-mail ou contacte o suporte.",
+          statusPending24h: "Estamos a preparar o seu exemplar personalizado (pedido {orderId}). O link chegará por e-mail até 24 horas.",
+          statusFetchError: "Não foi possível verificar o estado em direto agora. Verifique o seu e-mail.",
           stepsEyebrow: "Envio automatizado",
           stepsHeading: "O que acontece a seguir",
           stepsTimeNote: "Costuma chegar em poucos minutos.",
@@ -445,9 +515,71 @@
       };
 
       const buttons = document.querySelectorAll(".lang-btn");
+      let activeLang = "en";
+      let latestStatusPayload = null;
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&")
+          .replace(/</g, "<")
+          .replace(/>/g, ">")
+          .replace(/"/g, """);
+      }
+
+      function renderOrderStatus(payload) {
+        latestStatusPayload = payload;
+        const dict = translations[activeLang] || translations.en;
+        const pillEl = document.getElementById("status-pill");
+        const bodyEl = document.getElementById("jte-status-body");
+        if (!pillEl || !bodyEl || !payload) return;
+
+        if (payload.kind === "missing_session") {
+          pillEl.textContent = dict.statusCheckingPill;
+          bodyEl.textContent = dict.statusMissingSession;
+          return;
+        }
+
+        if (payload.kind === "error") {
+          pillEl.textContent = dict.statusCheckingPill;
+          bodyEl.textContent = dict.statusFetchError;
+          return;
+        }
+
+        const data = payload.data || {};
+        if (data.status === "processing") {
+          pillEl.textContent = dict.statusProcessingPill;
+          bodyEl.textContent = dict.statusProcessing;
+          return;
+        }
+
+        if (data.status === "ready" && data.downloadUrl) {
+          pillEl.textContent = dict.statusReadyPill;
+          bodyEl.innerHTML = `
+            <p class="mb-4 text-ink">${escapeHtml(dict.statusReadyText)}</p>
+            <a
+              href="${escapeHtml(data.downloadUrl)}"
+              class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-sage hover:opacity-95 text-paper text-sm font-medium transition-opacity"
+            >
+              ${escapeHtml(dict.statusDownloadCta)}
+            </a>
+          `;
+          return;
+        }
+
+        if (data.status === "already_downloaded") {
+          pillEl.textContent = dict.statusUsedPill;
+          bodyEl.textContent = dict.statusAlreadyDownloaded;
+          return;
+        }
+
+        pillEl.textContent = dict.statusPendingPill;
+        const orderRef = data.orderId ? ` (${escapeHtml(data.orderId)})` : "";
+        bodyEl.innerHTML = dict.statusPending24h.replace("{orderId}", orderRef).replace(" ()", "");
+      }
 
       function applyLanguage(lang) {
         const dict = translations[lang] || translations.en;
+        activeLang = lang;
         document.documentElement.lang = lang;
         document.title = dict.title;
 
@@ -459,6 +591,7 @@
         document.getElementById("meta-bundle-value").textContent = dict.metaBundleValue;
         document.getElementById("meta-delivery-label").textContent = dict.metaDeliveryLabel;
         document.getElementById("meta-delivery-value").textContent = dict.metaDeliveryValue;
+        document.getElementById("status-eyebrow").textContent = dict.statusEyebrow;
 
         document.getElementById("steps-eyebrow").textContent = dict.stepsEyebrow;
         document.getElementById("steps-heading").textContent = dict.stepsHeading;
@@ -502,6 +635,10 @@
             ? "lang-btn px-2.5 py-1 rounded-full transition-colors bg-ink text-paper"
             : "lang-btn px-2.5 py-1 rounded-full transition-colors text-inkMuted hover:text-ink";
         });
+
+        if (latestStatusPayload) {
+          renderOrderStatus(latestStatusPayload);
+        }
       }
 
       buttons.forEach((btn) => {
@@ -514,9 +651,10 @@
         });
       });
 
-      // Optional URL query parameter (?lang=de|es|pt|en) or saved preference
+      const params = new URLSearchParams(window.location.search);
+      const sessionId = params.get("session_id");
+
       try {
-        const params = new URLSearchParams(window.location.search);
         const queryLang = (params.get("lang") || "").toLowerCase();
         const savedLang = localStorage.getItem("jte_thank_you_lang");
         const initialLang = translations[queryLang] ? queryLang : (translations[savedLang] ? savedLang : "en");
@@ -524,6 +662,27 @@
       } catch (_) {
         applyLanguage("en");
       }
+
+      async function pollOrderStatus(attempt = 0) {
+        if (!sessionId) {
+          renderOrderStatus({ kind: "missing_session" });
+          return;
+        }
+        try {
+          const res = await fetch(`${WORKER_BASE}/order-status?session_id=${encodeURIComponent(sessionId)}`);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          renderOrderStatus({ kind: "ok", data });
+
+          if (data.status === "processing" && attempt < 6) {
+            setTimeout(() => pollOrderStatus(attempt + 1), 2000);
+          }
+        } catch (_) {
+          renderOrderStatus({ kind: "error" });
+        }
+      }
+
+      pollOrderStatus();
 
       // Copy support email with fallback
       const copyBtn = document.getElementById("copy-email-btn");
