@@ -524,11 +524,40 @@
         }
       };
 
+      // Strings for the post-click download state
+      const extraStrings = {
+        en: {
+          statusDonePill: "Downloaded",
+          statusDownloadDone: "Your download has started. Check your Downloads folder. This one-time link is now used, so keep your copy safe.",
+          statusDownloadStalled: "Nothing downloaded? Your browser or an extension may have blocked it. The link is only used once the file request reaches us, so allow downloads for this site and click again. Still stuck? Contact support from your checkout email."
+        },
+        de: {
+          statusDonePill: "Heruntergeladen",
+          statusDownloadDone: "Ihr Download hat begonnen. Prüfen Sie Ihren Ordner „Downloads“. Der Einmal-Link ist nun verbraucht – bewahren Sie Ihre Kopie sicher auf.",
+          statusDownloadStalled: "Nichts heruntergeladen? Möglicherweise hat Ihr Browser oder eine Erweiterung den Download blockiert. Der Link wird erst verbraucht, wenn die Dateianfrage bei uns ankommt – erlauben Sie Downloads für diese Seite und klicken Sie erneut. Weiterhin Probleme? Kontaktieren Sie den Support mit der E-Mail-Adresse vom Checkout."
+        },
+        es: {
+          statusDonePill: "Descargado",
+          statusDownloadDone: "Su descarga ha comenzado. Revise la carpeta Descargas. Este enlace de un solo uso ya se ha utilizado, así que guarde bien su copia.",
+          statusDownloadStalled: "¿No se descargó nada? Es posible que su navegador o una extensión lo haya bloqueado. El enlace solo se usa cuando la solicitud del archivo nos llega, así que permita las descargas en este sitio y vuelva a hacer clic. ¿Sigue sin funcionar? Contacte con soporte desde el correo usado en el pago."
+        },
+        pt: {
+          statusDonePill: "Descarregado",
+          statusDownloadDone: "O seu download começou. Veja a pasta Transferências. O link de utilização única já foi usado, por isso guarde bem a sua cópia.",
+          statusDownloadStalled: "Nada foi descarregado? O browser ou uma extensão pode ter bloqueado. O link só é usado quando o pedido do ficheiro nos chega, por isso permita downloads neste site e clique novamente. Continua sem funcionar? Contacte o suporte com o e-mail usado no pagamento."
+        }
+      };
+      Object.keys(extraStrings).forEach(function (l) {
+        Object.assign(translations[l], extraStrings[l]);
+      });
+
       const buttons = document.querySelectorAll(".lang-btn");
       let activeLang = "en";
       let latestStatusPayload = null;
       let pollTimer = null;
       let postDownloadChecks = 0;
+      let downloadState = "idle"; // idle | clicked | done
+      const FAST_POLL_MS = 1500; // post-click polling interval
 
       function escapeHtml(str) {
         return String(str || "")
@@ -564,6 +593,7 @@
         const pillEl = document.getElementById("status-pill");
         const bodyEl = document.getElementById("jte-status-body");
         if (!pillEl || !bodyEl || !payload) return;
+        if (downloadState === "done" && payload.kind !== "ok") return;
 
         if (payload.kind === "checking") {
           pillEl.textContent = dict.statusCheckingPill;
@@ -591,7 +621,19 @@
           return;
         }
 
+        // After a click, the server marks the link used as soon as the file request arrives.
+        // So "already_downloaded" here means the download actually started.
+        if (downloadState === "clicked" && data.status === "already_downloaded") downloadState = "done";
+        if (downloadState === "done") {
+          pillEl.textContent = dict.statusDonePill;
+          bodyEl.textContent = dict.statusDownloadDone;
+          return;
+        }
+
         if (data.status === "ready" && data.downloadUrl) {
+          // Don't rebuild the link on every poll (keeps the click and any hint intact)
+          if (document.getElementById("jte-download-link") && bodyEl.dataset.url === data.downloadUrl) return;
+          bodyEl.dataset.url = data.downloadUrl;
           pillEl.textContent = dict.statusReadyPill;
           bodyEl.innerHTML = `
             <p class="mb-4 text-ink">${escapeHtml(dict.statusReadyText)}</p>
@@ -600,18 +642,18 @@
               href="${escapeHtml(data.downloadUrl)}"
               rel="noopener"
               class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-sage hover:opacity-95 text-paper text-sm font-medium transition-opacity"
-            >
-              ${escapeHtml(dict.statusDownloadCta)}
-            </a>
+            >${escapeHtml(dict.statusDownloadCta)}</a>
+            <p id="jte-download-hint" role="status" class="mt-3 text-sm text-terracotta"></p>
           `;
-          const dlLink = document.getElementById("jte-download-link");
-          if (dlLink) {
-            dlLink.addEventListener("click", function () {
-              clearPollTimer();
-              postDownloadChecks = 6;
-              pollTimer = setTimeout(() => pollOrderStatus(0), 2000);
-            });
-          }
+          document.getElementById("jte-download-link").addEventListener("click", function () {
+            // No preventDefault: the browser handles the download natively.
+            downloadState = "clicked";
+            clearPollTimer();
+            postDownloadChecks = 20;
+            const hint = document.getElementById("jte-download-hint");
+            if (hint) hint.textContent = "";
+            pollTimer = setTimeout(() => pollOrderStatus(0), FAST_POLL_MS);
+          });
           return;
         }
 
@@ -733,9 +775,19 @@
             pollTimer = setTimeout(() => pollOrderStatus(attempt + 1), POLL_INTERVAL_MS);
           } else if (postDownloadChecks > 0) {
             postDownloadChecks -= 1;
-            pollTimer = setTimeout(() => pollOrderStatus(attempt + 1), POLL_INTERVAL_MS);
+            pollTimer = setTimeout(
+              () => pollOrderStatus(attempt + 1),
+              downloadState === "clicked" ? FAST_POLL_MS : POLL_INTERVAL_MS
+            );
+          } else if (downloadState === "clicked") {
+            // ~30s after the click the server still hasn't seen the file request:
+            // the download was probably blocked. The link is still unused, so let them retry.
+            downloadState = "idle";
+            const hint = document.getElementById("jte-download-hint");
+            if (hint) hint.textContent = (translations[activeLang] || translations.en).statusDownloadStalled;
           }
         } catch (_) {
+          if (downloadState === "done") return;
           if (attempt < 3 || postDownloadChecks > 0) {
             if (postDownloadChecks > 0) postDownloadChecks -= 1;
             pollTimer = setTimeout(() => pollOrderStatus(attempt + 1), POLL_INTERVAL_MS);
