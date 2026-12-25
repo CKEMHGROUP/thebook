@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order — The Joe’s Table Experience</title><meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{background:#0f0d0a;color:#e9dcc3;font:18px/1.5 'Cormorant Garamond',Georgia,serif;padding:20px}
+main{max-width:620px;margin:0 auto}a{color:#c8843a}.head{display:flex;gap:18px;align-items:center;margin:20px 0 28px}.head img{width:96px}
+h1{font-size:1.7rem;line-height:1.2}h2{font:600 .75rem 'Cinzel',serif;letter-spacing:.18em;color:#c8843a;margin:26px 0 12px;text-transform:uppercase}
+.opts{display:grid;gap:10px}.langs{grid-template-columns:1fr 1fr}
+.opts button{font:inherit;color:inherit;text-align:left;background:#1a150f;border:1px solid rgba(200,132,58,.25);padding:14px 16px;cursor:pointer;min-height:56px}
+.opts button[aria-pressed=true]{border:2px solid #c8843a;background:#2a1f13}.opts small{display:block;opacity:.7;font-size:.85em}.price{float:right;font-weight:600;margin-left:12px}
+#sum{margin:28px 0 12px;text-align:center}#buy{display:block;text-align:center;text-decoration:none;background:#c8843a;color:#15110d;padding:18px;font:600 .85rem 'Cinzel',serif;letter-spacing:.14em;text-transform:uppercase}
+#buy[aria-disabled=true]{background:#3a3128;color:#a89a84;cursor:not-allowed}.foot{text-align:center;font-size:.9rem;opacity:.7;margin-top:14px}
+</style><link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-96x96.png" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+</head><body><main>
+<a id="back" href="index.html"></a>
+<div class="head"><img src="images/cover-joes-table.webp" alt=""><div><h1>The Joe’s Table Experience</h1><p id="h"></p></div></div>
+<h2 id="he"></h2><div class="opts" id="eds"></div>
+<h2 id="hl"></h2><div class="opts langs" id="langs"></div>
+<p id="sum" aria-live="polite"></p><a id="buy"></a><p class="foot" id="sec"></p>
+</main><script>
+const U={"de": {"h": "Ihre Bestellung", "e": "1. Ausgabe", "l": "2. Sprache des Buches", "n": ["E-Book", "Hörbuch", "Gedruckt"], "w": ["Jetzt verfügbar", "1. Quartal 2027 · Vorbestellung mit 10% Rabatt"], "b": "Jetzt kaufen", "p": "Jetzt vorbestellen", "c": "Bitte zuerst die Buchsprache wählen", "t": "Weiter zu Thalia", "s": "Sichere Zahlung über Stripe", "k": "Zurück zum Buch"}, "en": {"h": "Your order", "e": "1. Edition", "l": "2. Language of the book", "n": ["E-Book", "Audiobook", "Print"], "w": ["Available now", "Q1 2027 · Pre-order with 10% off"], "b": "Buy now", "p": "Pre-order now", "c": "Choose the book language first", "t": "Continue to Thalia", "s": "Secure payment via Stripe", "k": "Back to the book"}, "es": {"h": "Tu pedido", "e": "1. Edición", "l": "2. Idioma del libro", "n": ["E-Book", "Audiolibro", "Impreso"], "w": ["Disponible ya", "1.er trim. 2027 · Reserva con 10% de descuento"], "b": "Comprar ahora", "p": "Reservar ahora", "c": "Elige primero el idioma del libro", "t": "Continuar en Thalia", "s": "Pago seguro con Stripe", "k": "Volver al libro"}, "pt": {"h": "A sua encomenda", "e": "1. Edição", "l": "2. Idioma do livro", "n": ["E-Book", "Audiolivro", "Impresso"], "w": ["Disponível já", "1.º trim. 2027 · Pré-encomenda com 10% desc."], "b": "Comprar agora", "p": "Pré-encomendar", "c": "Escolha primeiro o idioma do livro", "t": "Continuar para a Thalia", "s": "Pagamento seguro via Stripe", "k": "Voltar ao livro"}},LINKS={"ebook_de": "https://www.thalia.de/shop/home/artikeldetails/A1078785572", "ebook_en": "https://buy.stripe.com/dRm14n4Iwag8dZL5djawo0r", "ebook_es": "https://buy.stripe.com/dRm14n4Iwag8dZL5djawo0r", "ebook_pt": "https://buy.stripe.com/dRm14n4Iwag8dZL5djawo0r", "print_de": "https://buy.stripe.com/4gM8wP2Ao3RKg7TeNTawo0t", "print_en": "https://buy.stripe.com/4gM8wP2Ao3RKg7TeNTawo0t", "print_es": "https://buy.stripe.com/4gM8wP2Ao3RKg7TeNTawo0t", "print_pt": "https://buy.stripe.com/4gM8wP2Ao3RKg7TeNTawo0t", "audio_de": "https://buy.stripe.com/4gM3cv6QE5ZScVH5djawo0s", "audio_en": "https://buy.stripe.com/4gM3cv6QE5ZScVH5djawo0s", "audio_es": "https://buy.stripe.com/4gM3cv6QE5ZScVH5djawo0s", "audio_pt": "https://buy.stripe.com/4gM3cv6QE5ZScVH5djawo0s"},SUB={"de": "Eine Kulinarische Reise", "en": "A Culinary Journey", "es": "Un Viaje Culinario", "pt": "Uma Jornada Culinária"},NAMES={de:'Deutsch',en:'English',es:'Español',pt:'Português'},EDS=['ebook','audio','print'],PRICE={ebook:'14,90 €',audio:'19,90 €',print:'59,00 €'};
+const q=new URLSearchParams(location.search);
+const ui=(function(){var L=['de','en','es','pt'],q=new URLSearchParams(location.search),c=[q.get('ui'),q.get('lang')];try{c.push(localStorage.getItem('jt-lang'))}catch(e){}(navigator.languages||[navigator.language]).forEach(function(x){c.push(String(x).slice(0,2).toLowerCase())});return c.find(function(x){return L.indexOf(x)>-1})||'en'})(),T=U[ui];
+let ed=EDS.includes(q.get('edition'))?q.get('edition'):'ebook',lang=SUB[q.get('lang')]?q.get('lang'):null;
+const $=i=>document.getElementById(i);document.documentElement.lang=ui;
+$('back').href='index.html?lang='+ui;$('back').textContent='← '+T.k;$('h').textContent=T.h;$('he').textContent=T.e;$('hl').textContent=T.l;
+function opt(on,html,fn){const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',on);b.innerHTML=html;b.onclick=fn;return b;}
+function draw(){
+  $('eds').replaceChildren(...EDS.map((e,i)=>opt(e===ed,'<span class="price">'+PRICE[e]+'</span>'+T.n[i]+'<small>'+T.w[e==='ebook'?0:1]+'</small>',()=>{ed=e;draw();})));
+  $('langs').replaceChildren(...Object.keys(SUB).map(l=>opt(l===lang,NAMES[l]+'<small>'+SUB[l]+'</small>',()=>{lang=l;draw();})));
+  const a=$('buy'),n=T.n[EDS.indexOf(ed)];
+  if(!lang){a.removeAttribute('href');a.setAttribute('aria-disabled','true');a.textContent=T.c;$('sum').textContent='';$('sec').textContent='';return;}
+  let url=LINKS[ed+'_'+lang];const stripe=url.includes('buy.stripe.com');
+  if(stripe)url+='?client_reference_id='+ed+'-'+lang+'&locale='+ui;
+  a.href=url;a.setAttribute('aria-disabled','false');a.textContent=stripe?(ed==='ebook'?T.b:T.p):T.t;
+  $('sum').textContent=n+' · '+NAMES[lang]+' · '+PRICE[ed];$('sec').textContent=stripe?T.s:'';
+}
+draw();
+</script></body></html>
