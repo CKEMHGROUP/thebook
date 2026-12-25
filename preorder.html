@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pre-order — The Joe’s Table Experience</title><meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{background:#0f0d0a;color:#e9dcc3;font:18px/1.5 'Cormorant Garamond',Georgia,serif;padding:20px}
+main{max-width:620px;margin:0 auto}a{color:#c8843a}.head{display:flex;gap:18px;align-items:center;margin:20px 0 28px}.head img{width:96px}
+h1{font-size:1.7rem;line-height:1.2}h2{font:600 .75rem 'Cinzel',serif;letter-spacing:.18em;color:#c8843a;margin:26px 0 12px;text-transform:uppercase}
+.opts{display:grid;gap:10px}.langs{grid-template-columns:1fr 1fr}
+.opts button{font:inherit;color:inherit;text-align:left;background:#1a150f;border:1px solid rgba(200,132,58,.25);padding:14px 16px;cursor:pointer;min-height:56px}
+.opts button[aria-pressed=true]{border:2px solid #c8843a;background:#2a1f13}.opts small{display:block;opacity:.7;font-size:.85em}.price{float:right;font-weight:600;margin-left:12px}
+#sum{margin:28px 0 12px;text-align:center}#buy{display:block;text-align:center;text-decoration:none;background:#c8843a;color:#15110d;padding:18px;font:600 .85rem 'Cinzel',serif;letter-spacing:.14em;text-transform:uppercase}
+#buy[aria-disabled=true]{background:#3a3128;color:#a89a84;cursor:not-allowed}.foot{text-align:center;font-size:.9rem;opacity:.7;margin-top:14px}
+p.t{margin:14px 0}#mail{display:block;text-align:center;text-decoration:none;background:#c8843a;color:#15110d;padding:18px;margin-top:24px;font:600 .85rem 'Cinzel',serif;letter-spacing:.14em;text-transform:uppercase}</style><link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-96x96.png" type="image/png" sizes="96x96">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+</head><body><main>
+<a id="back" href="index.html">← Back to the book</a>
+<div class="head"><img src="images/cover-joes-table.webp" alt=""><div><h1>The Joe’s Table Experience</h1><p id="f"></p></div></div>
+<h2 id="h"></h2><p class="t" id="p"></p><p class="t" id="qn"></p>
+<a id="mail" href="mailto:book@joedcosta.com?subject=Book%20request">Contact us</a>
+<p class="foot"></p>
+</main><script>
+const T={"de": {"n": {"audio": "Hörbuch", "print": "Gedruckte Ausgabe"}, "h": "Bald vorbestellbar", "p": "Diese Ausgabe erscheint im 1. Quartal 2027. Die Vorbestellung wird in Kürze freigeschaltet, mit 10% Rabatt.", "q": "Möchten Sie informiert werden? Schreiben Sie uns.", "c": "Kontakt aufnehmen", "k": "Zurück zum Buch", "m": "Hallo,\n\nbitte lasst mich wissen, sobald diese Ausgabe vorbestellt werden kann:\n{f}{g}\n\nMein Name:\n\nVielen Dank!"}, "en": {"n": {"audio": "Audiobook", "print": "Print Edition"}, "h": "Pre-orders opening soon", "p": "This edition arrives in Q1 2027. Pre-purchase will open soon, with 10% off.", "q": "Want to hear when it does? Send us a note.", "c": "Contact us", "k": "Back to the book", "m": "Hello,\n\nPlease let me know when this edition is available for pre-purchase:\n{f}{g}\n\nMy name:\n\nThank you!"}, "es": {"n": {"audio": "Audiolibro", "print": "Edición impresa"}, "h": "Reservas muy pronto", "p": "Esta edición llega en el primer trimestre de 2027. Las reservas se abrirán pronto, con un 10% de descuento.", "q": "¿Quieres que te avisemos? Escríbenos.", "c": "Contactar", "k": "Volver al libro", "m": "Hola:\n\nAvisadme cuando se pueda reservar esta edición:\n{f}{g}\n\nMi nombre:\n\n¡Gracias!"}, "pt": {"n": {"audio": "Audiolivro", "print": "Edição impressa"}, "h": "Pré-encomendas em breve", "p": "Esta edição chega no 1.º trimestre de 2027. A pré-encomenda abrirá em breve, com 10% de desconto.", "q": "Quer ser avisado? Escreva-nos.", "c": "Contactar", "k": "Voltar ao livro", "m": "Olá,\n\nAvisem-me quando for possível pré-encomendar esta edição:\n{f}{g}\n\nO meu nome:\n\nObrigado!"}},NAMES={de:'Deutsch',en:'English',es:'Español',pt:'Português'};
+const q=new URLSearchParams(location.search),ui=(function(){var L=['de','en','es','pt'],q=new URLSearchParams(location.search),c=[q.get('ui'),q.get('lang')];try{c.push(localStorage.getItem('jt-lang'))}catch(e){}(navigator.languages||[navigator.language]).forEach(function(x){c.push(String(x).slice(0,2).toLowerCase())});return c.find(function(x){return L.indexOf(x)>-1})||'en'})(),t=T[ui];
+const fmt=q.get('format')==='print'?'print':'audio',lang=NAMES[q.get('lang')];
+const $=i=>document.getElementById(i);document.documentElement.lang=ui;
+$('back').textContent='← '+t.k;$('back').href='index.html?lang='+ui;$('f').textContent=t.n[fmt]+(lang?' · '+lang:'');
+$('h').textContent=t.h;$('p').textContent=t.p;$('qn').textContent=t.q;$('mail').textContent=t.c;
+$('mail').href='mailto:book@joedcosta.com?subject='+encodeURIComponent('Book request')+'&body='+encodeURIComponent(t.m.replace('{f}',t.n[fmt]).replace('{g}',lang?' ('+lang+')':''));
+</script></body></html>
