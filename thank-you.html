@@ -564,7 +564,7 @@
       let downloadState = "idle"; // idle | clicked | done
       const FAST_POLL_MS = 1500; // post-click polling interval
 
-      function escapeHtml(str) {
+function escapeHtml(str) {
         return String(str || "")
           .replace(/&/g, "&amp;")
           .replace(/</g, "&lt;")
@@ -679,6 +679,11 @@
         document.documentElement.lang = lang;
         document.title = dict.title;
 
+        const homeUrl = "https://thebook.clandestino.kitchen/?ui=" + encodeURIComponent(lang);
+        document.querySelectorAll('header a[href^="https://thebook.clandestino.kitchen"]').forEach((a) => {
+          a.href = homeUrl;
+        });
+
         document.getElementById("nav-back").textContent = dict.navBack;
         document.getElementById("hero-badge").textContent = dict.heroBadge;
         document.getElementById("hero-heading").textContent = dict.heroHeading;
@@ -722,8 +727,12 @@
         const imprintNote = document.getElementById("imprint-note");
         imprintNote.innerHTML =
           dict.imprintNotePrefix +
-          '<a href="https://thebook.clandestino.kitchen" class="underline hover:text-ink">thebook.clandestino.kitchen</a>' +
+          `<a href="${homeUrl}" class="underline hover:text-ink">thebook.clandestino.kitchen</a>` +
           dict.imprintNoteSuffix;
+
+        document.querySelectorAll('footer a[href^="https://thebook.clandestino.kitchen"]').forEach((a) => {
+          a.href = homeUrl;
+        });
 
         buttons.forEach((btn) => {
           const isActive = btn.dataset.lang === lang;
@@ -743,6 +752,7 @@
           applyLanguage(selected);
           try {
             localStorage.setItem("jte_thank_you_lang", selected);
+            localStorage.setItem("jt-lang", selected);
           } catch (_) {}
         });
       });
@@ -751,8 +761,8 @@
       const sessionId = (params.get("session_id") || "").trim();
 
       try {
-        const queryLang = (params.get("lang") || "").toLowerCase();
-        const savedLang = localStorage.getItem("jte_thank_you_lang");
+        const queryLang = (params.get("lang") || params.get("ui") || "").toLowerCase();
+        const savedLang = localStorage.getItem("jte_thank_you_lang") || localStorage.getItem("jt-lang");
         const initialLang = translations[queryLang] ? queryLang : (translations[savedLang] ? savedLang : "en");
         applyLanguage(initialLang);
       } catch (_) {
