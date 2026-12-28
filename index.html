@@ -848,10 +848,6 @@ setLang((function(){var L=['de','en','es','pt'],q=new URLSearchParams(location.s
   const params = new URLSearchParams(location.search);
   if (params.get('ui') || params.get('lang')) return;
 
-  try {
-    if (localStorage.getItem('jt-lang')) return;
-  } catch (e) {}
-
   const match = document.cookie.match(/(?:^|;\s*)visitor_country=([A-Z]{2})/);
   const country = match ? match[1] : null;
   if (!country) return;
