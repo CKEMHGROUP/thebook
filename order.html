@@ -30,9 +30,8 @@ const ui=(function(){
   const qUi=(q.get('ui')||'').toLowerCase();
   if(qUi)c.push(qUi);
   try{const saved=(localStorage.getItem('jt-lang')||'').toLowerCase();if(saved)c.push(saved);}catch(e){}
-  const qLang=(q.get('lang')||'').toLowerCase();
-  if(qLang)c.push(qLang);
-  (navigator.languages||[navigator.language]).forEach(function(x){c.push(String(x).slice(0,2).toLowerCase());});
+  const m=document.cookie.match(/(?:^|;\s*)visitor_country=([A-Z]{2})/);
+  if(m){const map={DE:'de',AT:'de',CH:'de',LI:'de',ES:'es',MX:'es',AR:'es',CO:'es',CL:'es',PE:'es',PT:'pt',BR:'pt'};c.push(map[m[1]]||'en');}
   const chosen=c.find(function(x){return L.indexOf(x)>-1;})||'en';
   try{localStorage.setItem('jt-lang',chosen);}catch(e){}
   return chosen;

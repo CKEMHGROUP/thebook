@@ -761,9 +761,18 @@ function escapeHtml(str) {
       const sessionId = (params.get("session_id") || "").trim();
 
       try {
-        const queryLang = (params.get("lang") || params.get("ui") || "").toLowerCase();
+        const queryUi = (params.get("ui") || "").toLowerCase();
         const savedLang = localStorage.getItem("jte_thank_you_lang") || localStorage.getItem("jt-lang");
-        const initialLang = translations[queryLang] ? queryLang : (translations[savedLang] ? savedLang : "en");
+        const cookieMatch = document.cookie.match(/(?:^|;\s*)visitor_country=([A-Z]{2})/);
+        const countryMap = {
+          DE: "de", AT: "de", CH: "de", LI: "de",
+          ES: "es", MX: "es", AR: "es", CO: "es", CL: "es", PE: "es",
+          PT: "pt", BR: "pt"
+        };
+        const cookieLang = cookieMatch ? (countryMap[cookieMatch[1]] || "en") : null;
+        const initialLang = translations[queryUi]
+          ? queryUi
+          : (translations[savedLang] ? savedLang : (cookieLang || "en"));
         applyLanguage(initialLang);
       } catch (_) {
         applyLanguage("en");

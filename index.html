@@ -457,7 +457,7 @@ button.preview-open-btn{cursor:pointer;background:#c8843a;color:#15110d;border:0
     <h2 class="section-heading" id="lang-heading">Vier <em>Sprachen</em></h2>
   </div>
   <div class="lang-grid">
-    <div class="lang-card" onclick="location.href='order.html?lang=de&ui='+currentLang" role="button" tabindex="0" aria-label="Deutsch">
+    <div class="lang-card" onclick="window.currentBookLang='de';location.href='order.html?lang=de&ui='+currentLang" role="button" tabindex="0" aria-label="Deutsch">
       <div class="lang-card-body">
         <div class="lang-name">Deutsch</div>
         <div class="lang-title">The Joe’s Table Experience<br><small style="font-size:.85em;color:var(--text-muted)">Eine Kulinarische Reise</small></div>
@@ -465,7 +465,7 @@ button.preview-open-btn{cursor:pointer;background:#c8843a;color:#15110d;border:0
         <div class="lang-cta" id="lang-cta-de">Auswählen ↓</div>
       </div>
     </div>
-    <div class="lang-card" onclick="location.href='order.html?lang=en&ui='+currentLang" role="button" tabindex="0" aria-label="English">
+    <div class="lang-card" onclick="window.currentBookLang='en';location.href='order.html?lang=en&ui='+currentLang" role="button" tabindex="0" aria-label="English">
       <div class="lang-card-body">
         <div class="lang-name">English</div>
         <div class="lang-title">The Joe’s Table Experience<br><small style="font-size:.85em;color:var(--text-muted)">A Culinary Journey</small></div>
@@ -473,7 +473,7 @@ button.preview-open-btn{cursor:pointer;background:#c8843a;color:#15110d;border:0
         <div class="lang-cta" id="lang-cta-en">Select ↓</div>
       </div>
     </div>
-    <div class="lang-card" onclick="location.href='order.html?lang=es&ui='+currentLang" role="button" tabindex="0" aria-label="Español">
+    <div class="lang-card" onclick="window.currentBookLang='es';location.href='order.html?lang=es&ui='+currentLang" role="button" tabindex="0" aria-label="Español">
       <div class="lang-card-body">
         <div class="lang-name">Español</div>
         <div class="lang-title">The Joe’s Table Experience<br><small style="font-size:.85em;color:var(--text-muted)">Un Viaje Culinario</small></div>
@@ -481,7 +481,7 @@ button.preview-open-btn{cursor:pointer;background:#c8843a;color:#15110d;border:0
         <div class="lang-cta" id="lang-cta-es">Seleccionar ↓</div>
       </div>
     </div>
-    <div class="lang-card" onclick="location.href='order.html?lang=pt&ui='+currentLang" role="button" tabindex="0" aria-label="Português">
+    <div class="lang-card" onclick="window.currentBookLang='pt';location.href='order.html?lang=pt&ui='+currentLang" role="button" tabindex="0" aria-label="Português">
       <div class="lang-card-body">
         <div class="lang-name">Português</div>
         <div class="lang-title">The Joe’s Table Experience<br><small style="font-size:.85em;color:var(--text-muted)">Uma Jornada Culinária</small></div>
@@ -622,7 +622,7 @@ const PEEK={"de": ["Ein erster Vorgeschmack", "Kostproben aus dem Leben und den 
 let peekPx=19,peekFrom=null;
 function setPeek(l){const p=PEEK[l],g=i=>document.getElementById(i);
   g('prev-card-title').textContent=p[0];g('prev-card-desc').textContent=p[1];g('prev-open-btn').textContent=p[2];
-  g('peek-note').textContent=p[3];g('peek-order').textContent=p[4];g('peek-order').href='order.html?ui='+l;g('peek-back').textContent='← '+{de:'Zurück zum Buch',en:'Back to the book',es:'Volver al libro',pt:'Voltar ao livro'}[l];
+  g('peek-note').textContent=p[3];g('peek-order').textContent=p[4];g('peek-order').href='order.html?ui='+l+(window.currentBookLang?'&lang='+window.currentBookLang:'');g('peek-back').textContent='← '+{de:'Zurück zum Buch',en:'Back to the book',es:'Volver al libro',pt:'Voltar ao livro'}[l];
   if(window.SNEAK_PEEK){g('peek-body').innerHTML=SNEAK_PEEK;}}
 function openPeek(){const e=document.getElementById('peek');peekFrom=document.activeElement;e.hidden=false;document.body.style.overflow='hidden';document.querySelector?.('.peek-scroll')?.scrollTo(0,0);globalThis.history?.pushState({peek:1},'');document.getElementById('peek-back').focus();}
 function hidePeek(){const e=document.getElementById('peek');if(e.hidden)return;e.hidden=true;document.body.style.overflow='';if(peekFrom)peekFrom.focus({preventScroll:true});}
@@ -776,7 +776,7 @@ function setLang(lang){
   // Ebook — DE only is available now, all others pre-order
   s('shop-type-ebook',t.shop.ebook.type);
   s('shop-title-ebook',t.shop.ebook.title);s('shop-desc-ebook',t.shop.ebook.desc);
-  a('shop-btn-ebook','order.html?edition=ebook&ui='+lang);
+  a('shop-btn-ebook','order.html?edition=ebook&ui='+lang+(window.currentBookLang?'&lang='+window.currentBookLang:''));
   s('shop-price-ebook',CONFIG.PRICES['ebook_'+lang].price);s('shop-price-note-ebook',CONFIG.PRICES['ebook_'+lang].note);
   const ebBadge=document.getElementById('badge-ebook');
   const ebCard=document.getElementById('card-ebook');
@@ -791,13 +791,13 @@ function setLang(lang){
   // Print
   s('badge-print',t.shop.print.badge);s('shop-type-print',t.shop.print.type);
   s('shop-title-print',t.shop.print.title);s('shop-desc-print',t.shop.print.desc);
-  s('shop-btn-print',t.shop.print.btn);a('shop-btn-print','order.html?edition=print&ui='+lang);
+  s('shop-btn-print',t.shop.print.btn);a('shop-btn-print','order.html?edition=print&ui='+lang+(window.currentBookLang?'&lang='+window.currentBookLang:''));
   s('ribbon-print',t.shop.print.ribbon);
   s('shop-price-print',CONFIG.PRICES['print_'+lang].price);s('shop-price-note-print',CONFIG.PRICES['print_'+lang].note);
   // Audio
   s('badge-audio',t.shop.audio.badge);s('shop-type-audio',t.shop.audio.type);
   s('shop-title-audio',t.shop.audio.title);s('shop-desc-audio',t.shop.audio.desc);
-  s('shop-btn-audio',t.shop.audio.btn);a('shop-btn-audio','order.html?edition=audio&ui='+lang);
+  s('shop-btn-audio',t.shop.audio.btn);a('shop-btn-audio','order.html?edition=audio&ui='+lang+(window.currentBookLang?'&lang='+window.currentBookLang:''));
   s('shop-btn-audio-sample',t.shop.audio.sampleBtn);a('shop-btn-audio-sample',CONFIG.AUDIO_PREVIEW_URLS[lang]);
   s('ribbon-audio',t.shop.audio.ribbon);
   s('shop-price-audio',CONFIG.PRICES['audio_'+lang].price);s('shop-price-note-audio',CONFIG.PRICES['audio_'+lang].note);
@@ -846,10 +846,14 @@ document.querySelectorAll('.reveal,.reveal-l,.reveal-r').forEach(el=>observer.ob
 (function() {
   const L = ['de', 'en', 'es', 'pt'];
   const params = new URLSearchParams(location.search);
-  const qLang = (params.get('ui') || params.get('lang') || '').toLowerCase();
-  if (L.includes(qLang)) {
-    try { localStorage.setItem('jt-lang', qLang); } catch (e) {}
-    if (typeof setLang === 'function') setLang(qLang);
+  const qUi = (params.get('ui') || '').toLowerCase();
+  const qBookLang = (params.get('lang') || '').toLowerCase();
+  if (L.includes(qBookLang)) {
+    window.currentBookLang = qBookLang;
+  }
+  if (L.includes(qUi)) {
+    try { localStorage.setItem('jt-lang', qUi); } catch (e) {}
+    if (typeof setLang === 'function') setLang(qUi);
     return;
   }
 
