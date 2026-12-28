@@ -517,7 +517,7 @@ button.preview-open-btn{cursor:pointer;background:#c8843a;color:#15110d;border:0
       </svg>
       <div class="shop-type" id="shop-type-ebook">E-Book</div>
       <div class="shop-title" id="shop-title-ebook">Digitale Ausgabe</div>
-      <p class="shop-desc" id="shop-desc-ebook">Sofortiger Zugriff auf allen Geräten. EPUB-Format, kompatibel mit allen Readern. Erhältlich über Thalia.</p>
+      <p class="shop-desc" id="shop-desc-ebook">Kompatibel mit allen Readern.</p>
       <div class="shop-price" id="shop-price-ebook">14,90 €</div>
       <div class="shop-price-note" id="shop-price-note-ebook"></div>
       <a class="shop-btn primary" id="shop-btn-ebook" href="order.html?edition=ebook">Jetzt kaufen</a>
@@ -843,7 +843,29 @@ revealSections.forEach(el=>{el.classList.add('will-animate');observer.observe(el
 document.querySelectorAll('.reveal,.reveal-l,.reveal-r').forEach(el=>observer.observe(el));
 // Init: run setLang on page load so all dynamic elements render correctly from the start
 setLang((function(){var L=['de','en','es','pt'],q=new URLSearchParams(location.search),c=[q.get('ui'),q.get('lang')];try{c.push(localStorage.getItem('jt-lang'))}catch(e){}(navigator.languages||[navigator.language]).forEach(function(x){c.push(String(x).slice(0,2).toLowerCase())});return c.find(function(x){return L.indexOf(x)>-1})||'en'})());
+// Auto-set language from Cloudflare country cookie on first visit
+(function() {
+  const params = new URLSearchParams(location.search);
+  if (params.get('ui') || params.get('lang')) return;
 
+  try {
+    if (localStorage.getItem('jt-lang')) return;
+  } catch (e) {}
+
+  const match = document.cookie.match(/(?:^|;\s*)visitor_country=([A-Z]{2})/);
+  const country = match ? match[1] : null;
+  if (!country) return;
+
+  const countryToLang = {
+    DE: 'de', AT: 'de', CH: 'de', LI: 'de',
+    ES: 'es', MX: 'es', AR: 'es', CO: 'es', CL: 'es', PE: 'es',
+    PT: 'pt', BR: 'pt'
+  };
+
+  if (typeof setLang === 'function') {
+    setLang(countryToLang[country] || 'en');
+  }
+})();
 </script>
 </body>
 </html>
