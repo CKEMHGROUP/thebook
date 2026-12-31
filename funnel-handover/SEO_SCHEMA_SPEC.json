@@ -1,0 +1,27 @@
+{
+  "domain": "https://thebook.clandestino.kitchen",
+  "languages": ["en", "es", "de", "pt"],
+  "default_language": "en",
+  "indexing_requirements": {
+    "robots_allow_all": true,
+    "sitemap_url": "https://thebook.clandestino.kitchen/sitemap.xml",
+    "hreflang_required": true,
+    "canonical_per_locale": true
+  },
+  "json_ld_book": {
+    "@context": "https://schema.org",
+    "@type": "Book",
+    "name": "The Joe's Table Experience",
+    "inLanguage": ["en", "es", "de", "pt"],
+    "publisher": {
+      "@type": "Organization",
+      "name": "CK Events Management & Hospitality Group LLC",
+      "url": "https://clandestino.kitchen"
+    },
+    "url": "https://thebook.clandestino.kitchen"
+  },
+  "upsell_link": {
+    "url": "https://joestable.clandestino.kitchen/s-h-o-p",
+    "utm_template": "?utm_source=thebook&utm_medium=lp&utm_campaign=table_upsell"
+  }
+}

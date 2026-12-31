@@ -1,0 +1,26 @@
+{
+  "locales": ["en", "es", "de", "pt"],
+  "book_title": "The Joe's Table Experience",
+  "primary_cta_target": "stripe_checkout",
+  "required_sections": [
+    "hero_hook",
+    "format_selector_epub_locales",
+    "coming_soon_audio_print_notice",
+    "dining_upsell_block",
+    "legal_footer_links"
+  ],
+  "prohibited_copy": [
+    "guaranteed seats",
+    "unverified health or medical claims",
+    "fabricated reviews or press quotes"
+  ],
+  "cross_sell_cta": {
+    "label_by_locale": {
+      "en": "Explore JoEs TaBLe & Vouchers",
+      "es": "Explorar JoEs TaBLe y Vales",
+      "de": "JoEs TaBLe & Gutscheine entdecken",
+      "pt": "Explorar JoEs TaBLe e Vales"
+    },
+    "url": "https://joestable.clandestino.kitchen/s-h-o-p?utm_source=thebook&utm_medium=lp&utm_campaign=table_upsell"
+  }
+}

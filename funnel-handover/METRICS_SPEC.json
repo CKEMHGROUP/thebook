@@ -1,0 +1,24 @@
+{
+  "primary_kpis": [
+    "epub_checkouts_completed_by_locale",
+    "table_shop_book_utm_clicks",
+    "receipt_to_table_shop_clicks",
+    "indexed_pages_thebook"
+  ],
+  "funnel_stages": {
+    "discovery": "search_and_partner_referrals",
+    "bridge": "joestable_shop_and_lp_locale_select",
+    "checkout": "stripe_checkout_session_completed",
+    "fulfillment": "dl_worker_signed_epub_download",
+    "cross_sell": "post_purchase_and_footer_table_upsell"
+  },
+  "alert_thresholds": {
+    "webhook_failure_rate_pct": 1,
+    "refund_dispute_flag": "immediate_approval_queue",
+    "zero_indexed_pages_check_days": 7
+  },
+  "attribution_rules": {
+    "require_utm_on_cross_sell": true,
+    "ignore_internal_preview_traffic": true
+  }
+}
